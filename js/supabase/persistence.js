@@ -6,6 +6,21 @@ let memberIdByTitle = {};
 let _realtimeChannel = null;
 let _publicPollTimer = null;
 let _isLoadingState = false;
+// Fica true só depois que a 1ª loadStateFromSupabase() desta sessão termina.
+// Enquanto false, `state` ainda pode ser só o cache local (rq_pro_*) deste
+// dispositivo — as automações de escrita (fechamento 22h, aulas automáticas)
+// checam essa flag para nunca gravar no banco a partir de um retrato local
+// desatualizado logo após o login/reabertura da página.
+let hasLoadedOnce = false;
+
+function showSyncGate() {
+    const el = document.getElementById('sync-gate');
+    if (el) el.classList.remove('hidden');
+}
+function hideSyncGate() {
+    const el = document.getElementById('sync-gate');
+    if (el) el.classList.add('hidden');
+}
 
 function initSupabase() {
     if (!SUPABASE_URL.startsWith('http')) {
@@ -269,6 +284,7 @@ async function loadStateFromSupabase() {
         saveLocal();
         render();
         setConnectionState(true);
+        hasLoadedOnce = true;
     } catch (err) {
         console.error("Erro ao carregar dados do Supabase:", err);
         showToast("Falha ao carregar dados da nuvem — mostrando último snapshot salvo neste dispositivo.", "error");
@@ -478,17 +494,19 @@ async function dbUpdateSession(id, patch, playersTitles) {
         const { error } = await supabaseClient.from('sessions').update(row).eq('id', id);
         if (error) throw error;
         if (playersTitles) await _syncSessionPlayers(id, playersTitles.players, playersTitles.titles);
-    } catch (err) { _showSyncError(err); }
+        return true;
+    } catch (err) { _showSyncError(err); return false; }
 }
 
 // Upsert em lote — usado só pelo encerramento em massa (22h) e pela grade
 // automática de aulas, que transicionam várias sessões de uma vez.
 async function dbUpsertSessionsBulk(rows) {
     try {
-        if (rows.length === 0) return;
+        if (rows.length === 0) return true;
         const { error } = await supabaseClient.from('sessions').upsert(rows);
         if (error) throw error;
-    } catch (err) { _showSyncError(err); }
+        return true;
+    } catch (err) { _showSyncError(err); return false; }
 }
 
 async function dbDeleteAllSessions() {

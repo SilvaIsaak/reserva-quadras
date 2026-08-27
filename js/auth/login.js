@@ -84,7 +84,11 @@ function loginAs(role) {
     if (role === 'publico') {
         startPublicPolling();
     } else {
-        loadStateFromSupabase().then(startRealtimeSync);
+        // Bloqueia a tela até os dados reais do servidor chegarem — antes disso,
+        // `state` pode ser só o cache local (rq_pro_*) deste dispositivo, possivelmente
+        // desatualizado se outra máquina mexeu nas reservas nesse meio-tempo.
+        showSyncGate();
+        loadStateFromSupabase().then(() => { hideSyncGate(); startRealtimeSync(); });
     }
 }
 

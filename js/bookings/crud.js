@@ -5,6 +5,13 @@ function closeAllActivities(options) {
     // rodando essa automação em segundo plano só gerava erro de permissão.
     if (currentUser !== 'esportes') return;
     const opts = options || {};
+    // Sem snapshot explícito, este fechamento usaria state.bookings AO VIVO —
+    // que logo após o login ainda pode ser só o cache local (rq_pro_*) deste
+    // dispositivo, desatualizado em relação ao que outras máquinas já
+    // gravaram no Supabase. Com snapshot (fechamento retroativo, ver
+    // closeStaleActivities) os dados já vêm congelados, então não precisa
+    // esperar — só o corte automático das 22h ao vivo precisa desse cuidado.
+    if (!opts.snapshot && !hasLoadedOnce) return;
     const now = getAccurateNow();
     // `dateStr` permite encerrar retroativamente um dia anterior (ver closeStaleActivities)
     const currentDate = opts.dateStr || now.toLocaleDateString('pt-BR');
@@ -364,7 +371,7 @@ function closeMoveModal() {
     }});
 }
 
-function moveToCourt(court) {
+async function moveToCourt(court) {
     const waitIdx = state.waitlist.findIndex(w => String(w.id) === String(activeMoveId));
     if (waitIdx !== -1) {
         const entry = state.waitlist.splice(waitIdx, 1)[0];
@@ -379,8 +386,21 @@ function moveToCourt(court) {
         }
         state.bookings.push(entry);
         saveLocal();
-        dbUpdateSession(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime });
         render(); closeMoveModal();
+        const ok = await dbUpdateSession(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime });
+        if (!ok) {
+            // Outro dispositivo já ocupou essa quadra entre o clique e a
+            // gravação (sessions_court_active_unique) — desfaz o movimento
+            // local fantasma e busca o estado real do banco.
+            state.bookings = state.bookings.filter(b => b !== entry);
+            entry.court = null;
+            state.waitlist.splice(waitIdx, 0, entry);
+            saveLocal();
+            showToast(`A ${court} já foi ocupada por outro dispositivo — atualizando...`, "warning");
+            await loadStateIncremental('sessions');
+            render();
+            return;
+        }
         showToast(`${entry.players[0]} movido para a ${court}`, "success");
         confetti({ particleCount: 100, spread: 50, origin: { y: 0.8 } });
     }
@@ -664,7 +684,7 @@ function initSortable() {
                 window.removeEventListener('touchmove', handleGlobalMove);
                 stopScrolling();
             },
-            onAdd: (evt) => {
+            onAdd: async (evt) => {
                 const id = evt.item.getAttribute('data-id'), courtFrom = evt.from.getAttribute('data-court');
                 if (evt.from.id === 'admin-waitlist') {
                     const waitIdx = state.waitlist.findIndex(w => String(w.id) === id);
@@ -680,23 +700,58 @@ function initSortable() {
                         }
                         state.bookings.push(entry);
                         saveLocal();
-                        dbUpdateSession(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime });
                         render();
+                        const ok = await dbUpdateSession(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime });
+                        if (!ok) {
+                            // Outro dispositivo ocupou a quadra entre o drop e a gravação
+                            // (sessions_court_active_unique) — desfaz o movimento fantasma.
+                            state.bookings = state.bookings.filter(b => b !== entry);
+                            entry.court = null;
+                            state.waitlist.splice(waitIdx, 0, entry);
+                            saveLocal();
+                            showToast(`A ${court} já foi ocupada por outro dispositivo — atualizando...`, "warning");
+                            await loadStateIncremental('sessions');
+                            render();
+                            return;
+                        }
                         showToast(`${entry.players[0]} movido para a ${court}`, "success");
                     }
                 } else if (courtFrom) {
                     const bookingA = state.bookings.find(b => b.court === courtFrom);
                     const bookingB = state.bookings.find(b => b.court === court);
                     if (bookingA) {
+                        const prevCourtA = bookingA.court;
                         bookingA.court = court;
                         saveLocal();
                         if (bookingB) {
+                            const prevCourtB = bookingB.court;
                             bookingB.court = courtFrom;
+                            render();
+                            const ok = await dbUpsertSessionsBulk([{ id: bookingA.id, status: 'court', court_id: getCourtId(court) }, { id: bookingB.id, status: 'court', court_id: getCourtId(courtFrom) }]);
+                            if (!ok) {
+                                // Visão local desatualizada (ex.: bookingB já não estava mais
+                                // nessa quadra no banco) — desfaz a troca fantasma e ressincroniza.
+                                bookingA.court = prevCourtA;
+                                bookingB.court = prevCourtB;
+                                saveLocal();
+                                showToast("Não foi possível trocar as quadras — atualizando...", "warning");
+                                await loadStateIncremental('sessions');
+                                render();
+                                return;
+                            }
                             showToast(`Jogos trocados entre ${courtFrom} e ${court}`, "info");
-                            dbUpsertSessionsBulk([{ id: bookingA.id, status: 'court', court_id: getCourtId(court) }, { id: bookingB.id, status: 'court', court_id: getCourtId(courtFrom) }]);
                         } else {
+                            render();
+                            const ok = await dbUpdateSession(bookingA.id, { court });
+                            if (!ok) {
+                                bookingA.court = prevCourtA;
+                                saveLocal();
+                                showToast(`A ${court} já foi ocupada por outro dispositivo — atualizando...`, "warning");
+                                await loadStateIncremental('sessions');
+                                render();
+                                return;
+                            }
                             showToast(`Jogo movido para a ${court}`, "info");
-                            dbUpdateSession(bookingA.id, { court });
                         }
                         render();
                     }
@@ -747,7 +802,7 @@ function clearAllData() {
 }
 
 
-function revertHistoryEntry(historyId) {
+async function revertHistoryEntry(historyId) {
     const idx = state.history.findIndex(h => String(h.id) === String(historyId));
     if (idx === -1) return showToast("Entrada não encontrada!", "error");
 
@@ -768,11 +823,25 @@ function revertHistoryEntry(historyId) {
             .then(() => dbUpsertSessionsBulk(state.waitlist.slice(1).map(w => ({ id: w.id, status: 'waitlist', queue_position: w.queuePosition }))));
         showToast(`${entry.players[0]} movido para a fila!`, "info");
     } else {
+        // `courtOccupied` só reflete o que ESTE dispositivo sabia até agora —
+        // se outro dispositivo ocupou a quadra entre essa checagem e a
+        // gravação, o banco rejeita (sessions_court_active_unique) e a
+        // restauração precisa ser desfeita, não deixada fantasma na tela.
         state.history.splice(idx, 1);
         const { date, weekday, endTime, playDuration, waitDuration, encerradoPor, ...restoredBooking } = entry;
-        // Restaurar como booking ativo com dados originais
         state.bookings.push(restoredBooking);
-        dbUpdateSession(entry.id, { status: 'court', court: targetCourt });
+        render();
+        const ok = await dbUpdateSession(entry.id, { status: 'court', court: targetCourt });
+        if (!ok) {
+            state.bookings = state.bookings.filter(b => b !== restoredBooking);
+            state.history.push(entry);
+            saveLocal();
+            showToast(`A ${targetCourt} já foi ocupada por outro dispositivo — atualizando...`, "warning");
+            await loadStateIncremental('sessions');
+            closeUndoModal();
+            render();
+            return;
+        }
         // Se era aula manual, remover de manuallyReleasedLessons para agenda voltar a controlar
         if (entry.type === 'lesson' || entry.activity === 'AULA') {
             state.manuallyReleasedLessons = state.manuallyReleasedLessons.filter(

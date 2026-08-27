@@ -149,7 +149,7 @@ function _doReleaseCourt(court, until) {
         showToastWithAction(
             `${nextGroup.players[0]} está na fila. Mover para ${court}?`,
             "Mover",
-            () => {
+            async () => {
                 const idx = state.waitlist.findIndex(w => w.id === nextGroup.id);
                 if (idx !== -1 && !state.bookings.some(b => b.court === court)) {
                     const entry = state.waitlist.splice(idx, 1)[0];
@@ -163,8 +163,20 @@ function _doReleaseCourt(court, until) {
                     entry.promotedFrom = 'waitlist'; // G.1
                     state.bookings.push(entry);
                     saveLocal();
-                    dbUpdateSession(entry.id, { status: 'court', court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom });
                     render();
+                    const ok = await dbUpdateSession(entry.id, { status: 'court', court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom });
+                    if (!ok) {
+                        // Outro dispositivo ocupou a quadra entre a liberação e a
+                        // confirmação da promoção (sessions_court_active_unique).
+                        state.bookings = state.bookings.filter(b => b !== entry);
+                        entry.court = null;
+                        state.waitlist.splice(idx, 0, entry);
+                        saveLocal();
+                        showToast(`A ${court} já foi ocupada por outro dispositivo — atualizando...`, "warning");
+                        await loadStateIncremental('sessions');
+                        render();
+                        return;
+                    }
                     showToast(`${entry.players[0]} movido para ${court}!`, "success");
                 }
             }
@@ -196,6 +208,10 @@ function applyFixedSchedules() {
     // Só esportes tem permissão de escrita no banco (RLS) — publico/diretora
     // rodando essa automação em segundo plano só gerava erro de permissão.
     if (currentUser !== 'esportes') return;
+    // Logo após o login, `state` ainda pode ser só o cache local (rq_pro_*)
+    // deste dispositivo até a 1ª carga real do Supabase terminar — esperar
+    // evita abrir/fechar aula automática em cima de um retrato desatualizado.
+    if (!hasLoadedOnce) return;
     const todayDate = getTodayDate();
     const weekdayName = getWeekdayName();
     const _stateSignature = () => state.bookings.map(b => `${b.court}:${b.type || ''}:${b.id}`).join('|')
