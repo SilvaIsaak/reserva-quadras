@@ -28,6 +28,19 @@ function initSupabase() {
         return;
     }
     supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Várias máquinas ficam logadas na mesma conta esportes/diretora por dias
+    // (ver comentário em requestPasswordReset). Se a senha dessa conta é trocada
+    // em QUALQUER uma delas, o Supabase invalida o refresh token de todas as
+    // outras sessões abertas — a aba continua "logada" na UI, mas na próxima
+    // renovação automática do token (a cada ~1h) o refresh falha com 400 e o
+    // supabase-js dispara SIGNED_OUT sozinho. Sem escutar isso, a aba virava um
+    // zumbi: seguia tentando gravar como anon pra sempre (42501 permission
+    // denied), sem nunca voltar pra tela de login.
+    supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT' && currentUser && currentUser !== 'publico') {
+            logout('Sessão expirada — faça login novamente.');
+        }
+    });
 }
 
 function ptBrDateToISO(dateStr) {

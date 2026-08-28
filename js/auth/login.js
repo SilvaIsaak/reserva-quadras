@@ -110,7 +110,10 @@ function applyRoleToNav(role) {
     });
 }
 
-function logout() {
+function logout(reason) {
+    // reason: só passado quando a sessão caiu sozinha (ver onAuthStateChange em
+    // persistence.js) — nesse caso o Supabase já se deu por signOut, chamar de
+    // novo é só garantia.
     if (supabaseClient && currentUser !== 'publico') supabaseClient.auth.signOut();
     stopPublicPolling();
     stopRealtimeSync();
@@ -125,6 +128,7 @@ function logout() {
     document.getElementById('pin-area').classList.add('hidden');
     document.getElementById('user-list').classList.remove('hidden');
     gsap.fromTo(loginScreen, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+    if (reason) showToast(reason, 'warning');
 }
 
 
