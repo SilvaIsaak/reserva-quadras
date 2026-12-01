@@ -19,7 +19,9 @@ const ONLY = opt('only') !== null ? String(opt('only')).split(',').map(s => s.tr
 const T0 = '2026-12-01T12:00:00.000000+00:00';
 const U = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const J = JSON.stringify;
-const app = () => { const a = loadApp({ root: ROOT }); a.stubSync(); return a; };
+// Esta suíte cobre o caminho da 01a.2, que continua sendo o caminho de reserva
+// da 01b (RPC ausente ou chave desligada). O caminho por RPC é coberto em tests/db.
+const app = () => { const a = loadApp({ root: ROOT }); a.stubSync(); a.run('RPC01B_ENABLED = false;'); return a; };
 
 // ---------------------------------------------------------------- utilidades
 function seedWait(a, id, { players = ['Ana Souza', 'Bia Lima'], titles = ['101', '202'], extra = {} } = {}) {
