@@ -313,6 +313,9 @@ test('DB-08', 'create_session: duplo envio simultâneo com o mesmo UUID não dup
         // member_id de título excluído não aborta a inscrição.
         const r = await rpc(e1, 'create_session', U(8005), row0, [{ name_snapshot: 'Ex-sócio', title_snapshot: '777', member_id: U(4040), position: 0 }]);
         eq(r.status, 'applied', 'member_id inexistente aceito como null');
+        // Quadra pedida e ocupada → fila: a quadra preferida fica registrada (como no caminho anterior).
+        const pref = await rpc(e2, 'create_session', U(8006), { ...row0, court_id: COURT.q4 }, [{ name_snapshot: 'Pref', position: 0 }]);
+        eq([pref.status, pref.row.court_id, pref.row.status], ['applied', COURT.q4, 'waitlist'], 'quadra preferida preservada na fila');
         eq((await admin.query(`select member_id, title_snapshot from session_players where session_id=$1`, [U(8005)])).rows[0], { member_id: null, title_snapshot: '777' }, 'snapshot');
     } finally { await Promise.all([e1.end(), e2.end(), e3.end()]); }
 });

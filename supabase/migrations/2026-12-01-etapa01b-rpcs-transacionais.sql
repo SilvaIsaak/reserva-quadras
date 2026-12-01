@@ -217,6 +217,8 @@ $$;
 -- nem confirma uma composição divergente. Status permitido: court|waitlist.
 -- Na fila, queue_position é atribuído pelo servidor (fim da fila), sob a
 -- trava da fila: duas inscrições simultâneas nunca empatam (STB-112).
+-- court_id na fila é a quadra pedida (quadra ocupada → fila), como no
+-- caminho anterior; o índice único só vale para status 'court'.
 -- ------------------------------------------------------------
 create or replace function public.create_session(p_id uuid, p_row jsonb, p_players jsonb default '[]'::jsonb)
 returns jsonb
@@ -272,7 +274,7 @@ begin
   begin
     insert into public.sessions (id, status, court_id, type, activity, start_time, end_time, registration_time,
                                  registration_date, observation, repeat, promoted_from, queue_position)
-    values (p_id, v_status, case when v_status = 'court' then r.court_id else null end, r.type, r.activity,
+    values (p_id, v_status, r.court_id, r.type, r.activity,
             r.start_time, r.end_time, r.registration_time, r.registration_date, r.observation,
             coalesce(r.repeat, false), r.promoted_from, v_pos)
     on conflict (id) do nothing
