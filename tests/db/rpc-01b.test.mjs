@@ -413,7 +413,7 @@ test('DB-12', 'set_manual_status: arquiva a atividade e cria o status numa trans
         eq([wrong.status, wrong.reason], ['conflict', 'court_changed'], 'tela via a quadra livre');
         eq((await row(g)).status, 'court', 'nada arquivado');
         const bad = await errOf(rpc(e1, 'set_manual_status', COURT.q1, g, arch, U(9201), nr, [{ name_snapshot: '' }]));
-        assert(bad, 'erro de entrada');
+        eq(bad && bad.code, '22023', 'erro de entrada');
         eq((await row(g)).status, 'court', 'rollback: atividade não foi arquivada');
         eq(await row(U(9201)), null, 'rollback: status não criado');
         const ok = await rpc(e1, 'set_manual_status', COURT.q1, g, arch, U(9201), nr, pl);

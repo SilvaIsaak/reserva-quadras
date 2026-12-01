@@ -1435,7 +1435,6 @@ async function dbReorderWaitlistRpc(ids) {
     if (!rpc01bActive()) return null;
     _writeTracker.begin();
     try {
-        if (!isSessionCurrent(gen)) return { ok: false, left: [], rejected: [], unknown: [], stale: ids.slice(), applied: 0, gen };
         const c = await _callRpc01b('reorder_waitlist', { p_ids: ids });
         if (c.unavailable) return null;
         const out = { ok: false, left: [], rejected: [], unknown: [], stale: [], arrived: [], applied: 0, gen, rpc: true };
