@@ -262,17 +262,38 @@ function _sessionRowToLocal(s, rowPlayersSorted) {
     return local;
 }
 
+// created_at do PostgREST tem microssegundos ("…12:00:00.123456+00:00");
+// Date.parse só vai até ms. Chave comparável: segundos UTC + fração em 6 dígitos.
+function _tsKey(t) {
+    if (!t) return '~';
+    const ms = Date.parse(t);
+    if (Number.isNaN(ms)) return '~' + String(t);
+    const m = /\d{2}:\d{2}:\d{2}\.(\d+)/.exec(t);
+    return String(Math.floor(ms / 1000)).padStart(14, '0') + '.' + ((m ? m[1] : '') + '000000').slice(0, 6);
+}
+function compareWaitlistRows(a, b) {
+    const qa = a.queue_position ?? Infinity, qb = b.queue_position ?? Infinity;
+    if (qa !== qb) return qa < qb ? -1 : 1;
+    const ca = _tsKey(a.created_at), cb = _tsKey(b.created_at);
+    if (ca !== cb) return ca < cb ? -1 : 1;
+    const ia = String(a.id), ib = String(b.id);
+    return ia < ib ? -1 : ia > ib ? 1 : 0;
+}
 function _bucketSessionRows(rows, playersRows) {
     const playersBySession = {};
     (playersRows || []).forEach(p => {
         (playersBySession[p.session_id] = playersBySession[p.session_id] || []).push(p);
     });
     const buckets = { court: [], waitlist: [], withdrawn: [], history: [] };
-    (rows || []).forEach(s => {
+    // STB-112: ordem determinística da fila, a MESMA da TV (v_public_waitlist
+    // da 01b) e de reorder_waitlist: queue_position (nulos por último),
+    // created_at, id. Antes o desempate dependia da ordem em que o servidor
+    // devolvia as linhas — dois computadores podiam mostrar filas diferentes.
+    const waitRows = (rows || []).filter(s => s.status === 'waitlist').sort(compareWaitlistRows);
+    (rows || []).filter(s => s.status !== 'waitlist').concat(waitRows).forEach(s => {
         const rowPlayers = (playersBySession[s.id] || []).slice().sort((a, b) => a.position - b.position);
         buckets[s.status].push(_sessionRowToLocal(s, rowPlayers));
     });
-    buckets.waitlist.sort((a, b) => (a.queuePosition ?? 999999) - (b.queuePosition ?? 999999));
     return buckets;
 }
 
@@ -941,6 +962,9 @@ async function dbInsertSessionR(local, status) {
         const id = local.id;
         const expected = _expectedPlayerRows(local.players, local.titles);
         const expectedPlayers = expected.length;
+        // ETAPA 01b: sessão + jogadores numa transação, repetível com o mesmo id.
+        const viaRpc = await _dbCreateSessionRpc(local, status, gen);
+        if (viaRpc !== null) return viaRpc;
         const resolve = () => _resolveUnknownInsert(id, expected);
         const row = { id, ..._localToSessionRow(local, status) };
         let res;
@@ -1233,6 +1257,196 @@ async function dbDeleteAllSessions() {
             return false;
         }
         return true;
+    } finally { _writeTracker.end(); }
+}
+
+// ============================================================
+// ETAPA 01b — MOVIMENTAÇÕES TRANSACIONAIS (RPCs de
+// supabase/migrations/2026-12-01-etapa01b-rpcs-transacionais.sql)
+//
+// ATIVAÇÃO: `RPC01B_ENABLED` fica DESLIGADA até a migração ser aplicada e
+// conferida no banco de produção (ver docs/stability/sprint-00/etapa-01b).
+// Desligada, o app usa exatamente o caminho da 01a.2. Ligada, cada operação
+// vira UMA chamada/UMA transação; se o banco responder que a função não
+// existe (PGRST202 do PostgREST, 42883 do Postgres), NADA foi gravado e o app
+// volta ao caminho anterior até recarregar a página.
+//
+// Contrato das RPCs: { status: applied|already|conflict|mismatch, reason, row|rows }.
+//  applied/already → confirmado (repetição segura devolve 'already');
+//  conflict        → estado esperado não vale mais; nada gravado;
+//  mismatch        → (inscrição) o id já existe com outra composição; nada gravado.
+// Resultado DESCONHECIDO (timeout/rede): `resolve()` REPETE a mesma chamada,
+// que é idempotente — se a original chegou, a repetição devolve 'already'; se
+// não chegou, aplica agora (o mesmo efeito que a original teria); se o
+// estado mudou, devolve conflito e nada é gravado.
+// ============================================================
+let RPC01B_ENABLED = false;
+let _rpc01b = 'unknown'; // 'unknown' | 'on' | 'off' (função ausente no banco)
+const _rpc01bStats = { calls: 0, fallbacks: 0 };
+function rpc01bActive() { return RPC01B_ENABLED && _rpc01b !== 'off'; }
+function _rpcMissing(err) { return !!err && (err.code === 'PGRST202' || err.code === '42883'); }
+
+// → { unavailable } | { result } (falha classificada) | { data } (resposta com status)
+async function _callRpc01b(fn, params) {
+    if (!rpc01bActive()) return { unavailable: true };
+    _rpc01bStats.calls++;
+    let res;
+    try { res = await _withTimeout(supabaseClient.rpc(fn, params)); }
+    catch (err) { res = { data: null, error: err }; }
+    if (!res) return { result: { ok: false, unknown: true, ambiguous: true, error: new Error('resposta vazia') } };
+    if (res.error) {
+        if (_rpcMissing(res.error)) {
+            _rpc01b = 'off'; _rpc01bStats.fallbacks++;
+            console.warn(`[01b] ${fn} não existe no banco — usando o caminho anterior (aplique a migração da ETAPA 01b).`);
+            return { unavailable: true };
+        }
+        return { result: _writeResult(res.error) };
+    }
+    const d = res.data;
+    if (!d || typeof d !== 'object' || !['applied', 'already', 'conflict', 'mismatch'].includes(d.status)) {
+        console.error(`[01b] ${fn}: resposta ambígua`, d);
+        return { result: { ok: false, unknown: true, ambiguous: true, error: new Error('resposta da RPC sem status') } };
+    }
+    _rpc01b = 'on';
+    return { data: d };
+}
+const _rpcRows = (d) => (Array.isArray(d.rows) ? d.rows : []).concat(d.row ? [d.row] : [], d.archived ? [d.archived] : []).filter(r => r && r.id);
+
+// Executa uma RPC 01b com o ciclo de vida da 01a.2 (geração, gravações em voo,
+// serialização por linha, resultado desconhecido com `resolve`).
+// Devolve null se a RPC não está disponível (o chamador usa o caminho anterior).
+async function _rpc01bWrite({ fn, params, kind, id, gen, target, playersHint }) {
+    if (!rpc01bActive()) return null;
+    _writeTracker.begin();
+    try {
+        return await _serializeRow(id, async () => {
+            if (!isSessionCurrent(gen)) return _staleWrite(kind, id, gen);
+            const c = await _callRpc01b(fn, params);
+            if (c.unavailable) return null;
+            const base = { kind, id, gen, target: target || null, rpc: fn };
+            const confirm = (d) => _rpcRows(d).forEach(r => _afterConfirmedRow(r, gen, String(r.id) === String(id) ? playersHint : undefined));
+            const resolve = async () => {
+                if (!isSessionCurrent(gen)) return { state: 'stale-session' };
+                _writeTracker.begin();
+                let again;
+                try { again = await _callRpc01b(fn, params); } finally { _writeTracker.end(); }
+                if (!isSessionCurrent(gen)) return { state: 'stale-session' };
+                if (again.unavailable || again.result) return { state: 'unresolved' };
+                const d = again.data;
+                if (d.status === 'applied' || d.status === 'already') { confirm(d); return { state: 'applied', row: d.row || null }; }
+                if (d.status === 'mismatch') return { state: 'partial', reason: 'divergente', row: d.row || null };
+                // conflito na repetição: a original não está gravada OU foi
+                // superada por outra mudança — em ambos os casos nada mais será aplicado.
+                return { state: kind === 'insert' ? 'not-applied' : 'superseded', reason: d.reason };
+            };
+            if (c.result) return { ...c.result, ...base, resolve: c.result.unknown ? resolve : null };
+            const d = c.data;
+            if (d.status === 'applied' || d.status === 'already') {
+                confirm(d);
+                return { ok: true, ...base, row: d.row || null, rows: d.rows || null, already: d.status === 'already', data: d };
+            }
+            if (d.status === 'mismatch') return { ok: false, rejected: true, mismatch: true, ...base, row: d.row || null, reason: d.reason };
+            return { ok: false, conflict: true, ...base, reason: d.reason || null, data: d };
+        });
+    } finally { _writeTracker.end(); }
+}
+
+// Fila → quadra (STB-006/020). `patch`: { court, startTime?, endTime?, registrationTime?, promotedFrom? }.
+// Sem RPC: o mesmo UPDATE condicional da 01a.2.
+const _PROMOTE_COLS = { startTime: 'start_time', endTime: 'end_time', registrationTime: 'registration_time', promotedFrom: 'promoted_from' };
+async function dbPromoteToCourtR(id, patch, opts = {}) {
+    const gen = opts.gen !== undefined ? opts.gen : _sessionGen;
+    const p = {};
+    for (const [k, col] of Object.entries(_PROMOTE_COLS)) if (k in patch) p[col] = patch[k] || null;
+    const full = { status: 'court', ...patch };
+    const r = await _rpc01bWrite({
+        fn: 'promote_to_court', kind: 'update', id, gen, target: _targetOf(_patchToRow(full)),
+        params: { p_session: id, p_court: getCourtId(patch.court), p_patch: p, p_expected_status: 'waitlist' }
+    });
+    if (r !== null) return r;
+    return dbUpdateSessionR(id, full, null, { expect: { status: 'waitlist' }, critical: true, gen });
+}
+
+// Linhas de jogadores no contrato de sync_session_players/create_session.
+function _playerRows(players, titles) {
+    return (players || []).map((name, i) => ({
+        name_snapshot: name, title_snapshot: (titles && titles[i]) || null,
+        member_id: (titles && memberIdByTitle[titles[i]]) || null, position: i
+    }));
+}
+
+// Inscrição atômica (STB-109/110/112). Devolve null sem RPC.
+async function _dbCreateSessionRpc(local, status, gen) {
+    const id = local.id;
+    const expected = _expectedPlayerRows(local.players, local.titles);
+    const r = await _rpc01bWrite({
+        fn: 'create_session', kind: 'insert', id, gen, playersHint: { players: local.players, titles: local.titles },
+        params: { p_id: id, p_row: { id, ..._localToSessionRow(local, status) }, p_players: _playerRows(local.players, local.titles) }
+    });
+    if (r) r.expectedPlayers = expected.length;
+    return r;
+}
+
+// Troca atômica entre quadras (STB-020/125). Devolve null sem RPC.
+async function dbSwapCourtsR(idA, courtA, idB, courtB, opts = {}) {
+    const gen = opts.gen !== undefined ? opts.gen : _sessionGen;
+    return _rpc01bWrite({
+        fn: 'swap_courts', kind: 'update', id: idA, gen, target: { court_id: _normCol(getCourtId(courtB)) },
+        params: { p_a: idA, p_court_a: getCourtId(courtA), p_b: idB, p_court_b: getCourtId(courtB) }
+    });
+}
+
+// Status manual: arquiva a atividade da quadra (se houver) e cria o status
+// numa transação. `archivePatch` no formato de dbUpdateSession (sem status).
+// Devolve null sem RPC.
+async function dbSetManualStatusR(court, existing, archivePatch, statusLocal, opts = {}) {
+    const gen = opts.gen !== undefined ? opts.gen : _sessionGen;
+    const arch = archivePatch ? _patchToRow(archivePatch) : {};
+    delete arch.status;
+    const r = await _rpc01bWrite({
+        fn: 'set_manual_status', kind: 'insert', id: statusLocal.id, gen,
+        playersHint: { players: statusLocal.players, titles: statusLocal.titles },
+        params: {
+            p_court: getCourtId(court), p_expected_existing: existing ? existing.id : null, p_archive: arch,
+            p_new_id: statusLocal.id, p_new_row: _localToSessionRow(statusLocal, 'court'),
+            p_players: _playerRows(statusLocal.players, statusLocal.titles)
+        }
+    });
+    if (r) r.expectedPlayers = (statusLocal.players || []).length;
+    return r;
+}
+
+// Reversão do histórico (para a quadra ou para a frente da fila). Devolve null sem RPC.
+async function dbRevertSessionR(id, target, court, patch, opts = {}) {
+    const gen = opts.gen !== undefined ? opts.gen : _sessionGen;
+    const p = {};
+    if (patch && 'registrationTime' in patch) p.registration_time = patch.registrationTime || null;
+    return _rpc01bWrite({
+        fn: 'revert_session', kind: 'update', id, gen,
+        target: target === 'court' ? { status: 'court', court_id: _normCol(getCourtId(court)) } : { status: 'waitlist' },
+        params: { p_id: id, p_target: target, p_court: target === 'court' ? getCourtId(court) : null, p_patch: p }
+    });
+}
+
+// Ordem da fila numa transação (STB-009/112/113). `ids`: ordem completa
+// desejada. Devolve null sem RPC; senão o mesmo formato de dbReorderWaitlist.
+async function dbReorderWaitlistRpc(ids) {
+    const gen = _sessionGen;
+    if (!rpc01bActive()) return null;
+    _writeTracker.begin();
+    try {
+        if (!isSessionCurrent(gen)) return { ok: false, left: [], rejected: [], unknown: [], stale: ids.slice(), applied: 0, gen };
+        const c = await _callRpc01b('reorder_waitlist', { p_ids: ids });
+        if (c.unavailable) return null;
+        const out = { ok: false, left: [], rejected: [], unknown: [], stale: [], arrived: [], applied: 0, gen, rpc: true };
+        if (c.result) { (c.result.unknown ? out.unknown : out.rejected).push(...ids); return out; }
+        const d = c.data;
+        _rpcRows(d).forEach(r => _afterConfirmedRow(r, gen));
+        out.applied = _rpcRows(d).length;
+        out.left = (d.left || []).map(String);
+        out.arrived = (d.arrived || []).map(String);
+        out.ok = !out.left.length;
+        return out;
     } finally { _writeTracker.end(); }
 }
 
