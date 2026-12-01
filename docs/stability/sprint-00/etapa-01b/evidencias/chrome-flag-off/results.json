@@ -1,0 +1,3180 @@
+{
+  "env": {
+    "node": "v22.23.5",
+    "os": "Linux 6.18.44-fc-v1045 x64",
+    "cpus": "2x Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memGB": 7.8,
+    "browser": "Chrome/158.0.8127.88",
+    "chromeExe": "/usr/bin/google-chrome",
+    "flags": [
+      "--headless=new",
+      "--remote-debugging-port=0",
+      "--user-data-dir=/tmp/stb-chrome-zPnSC7",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-extensions",
+      "--disable-sync",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-domain-reliability",
+      "--metrics-recording-only",
+      "--no-pings",
+      "--disable-features=OptimizationHints,MediaRouter,Translate,AutofillServerCommunication",
+      "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+      "--proxy-server=http://127.0.0.1:9",
+      "--proxy-bypass-list=127.0.0.1",
+      "--enable-precise-memory-info",
+      "--js-flags=--expose-gc",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--window-size=1400,1000",
+      "about:blank"
+    ],
+    "root": "/home/claude/rq",
+    "origin": "http://127.0.0.1:35401",
+    "mode": "page-per-test",
+    "vendorFiles": 34
+  },
+  "selection": null,
+  "summary": {
+    "expected": 94,
+    "total": 94,
+    "passed": 94,
+    "failed": 0,
+    "notRun": 0,
+    "otherStatus": 0,
+    "missing": [],
+    "externalBlockedByBrowserDuringSuite": 2,
+    "wsHandshakes": 0,
+    "servedLocallyByBrowser": 200,
+    "complete": true
+  },
+  "results": [
+    {
+      "id": "T01",
+      "name": "1.500 renderizações consecutivas (vazamento SortableJS, heap, renderAdmin)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 13127,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "renders": 1540,
+        "sortableCreated": 12320,
+        "sortableDestroyed": 12320,
+        "leakedPerRender": 0,
+        "liveSortables": 9,
+        "heapBeforeMB": 128.7,
+        "heapAfterMB": 93,
+        "renderAdminFirstMs": 1.54,
+        "renderAdminLastMs": 1.38,
+        "listenersNetDelta": -271040
+      },
+      "wallMs": 13131,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "name": "Uma instância por elemento e inicialização idempotente",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1086,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "liveBefore": 9,
+        "liveAfter": 9,
+        "zones": 8,
+        "zonesWithInstance": 8,
+        "waitlistHasInstance": true
+      },
+      "wallMs": 1103,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "name": "Sem instâncias SortableJS com o Admin oculto",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2434,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "liveInAdmin": 9,
+        "liveInHome": 0,
+        "liveBackInAdmin": 9
+      },
+      "wallMs": 2451,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "name": "500 reordenações da fila (estado, DOM e banco simulado coerentes)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 5437,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "reorders": 500,
+        "callbackErrors": 0,
+        "groupsBefore": 12,
+        "groupsState": 12,
+        "groupsDom": 12,
+        "groupsDb": 12,
+        "dupState": 0,
+        "stateEqDom": true,
+        "stateEqDb": true,
+        "writes": 343
+      },
+      "wallMs": 5448,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "name": "Arraste durante renderização (nó e instância preservados; ordem persistida)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1943,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "dragStarted": true,
+        "nodeConnectedAfterRender": true,
+        "sameInstance": true,
+        "finalIndexState": 3,
+        "finalIndexDb": 3,
+        "dragLockReleased": true,
+        "dupState": 0
+      },
+      "wallMs": 1956,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "name": "Arraste durante evento Realtime (grupo novo não some; grupo movido não ressuscita)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2567,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "nodeConnectedDuringSync": true,
+        "newGroupInState": true,
+        "newGroupInDb": true,
+        "goneGroupStatusDb": "court",
+        "goneGroupInState": false,
+        "dupState": 0,
+        "groupsState": 6,
+        "groupsDb": 6,
+        "stateEqDb": true
+      },
+      "wallMs": 2598,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "name": "Cancelamento do arraste (trava liberada, listeners e rolagem limpos)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1686,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "bodyClassDuring": true,
+        "bodyClassAfter": false,
+        "dragLockAfter": false,
+        "orderUnchanged": true,
+        "domEqState": true,
+        "listenersNetDelta": -364,
+        "scrollRafActive": false
+      },
+      "wallMs": 1700,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "name": "Rolagem automática durante o arraste e parada ao soltar",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1993,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "scrollBefore": 0,
+        "scrollDuringDrag": 375,
+        "scrolledByDragover": true,
+        "keptScrollingAfterEnd": false,
+        "maxScroll": 4426
+      },
+      "wallMs": 2005,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "name": "Resposta atrasada do banco durante movimentação fila→quadra",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1981,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "optimisticVisibleDuringWrite": true,
+        "dbStatus": "court",
+        "onCourtInState": 1,
+        "inWaitlistState": 0
+      },
+      "wallMs": 2008,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "name": "Eventos fora de ordem / resposta antiga não sobrescreve estado recente",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2453,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "finalActivityState": "Bate-bola",
+        "finalActivityDb": "Bate-bola"
+      },
+      "wallMs": 2457,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "name": "Falha de gravação confirmada (rejeição) na movimentação fila→quadra",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1588,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "inWaitlist": 1,
+        "onCourt": 0,
+        "waitlistEqDb": true,
+        "dupState": 0
+      },
+      "wallMs": 1591,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "name": "Rollback com atualização intercalada não duplica (STB-111)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2033,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "dupImmediatelyAfterRollback": 1,
+        "dupAfterSettle": 1,
+        "waitlistEqDb": true
+      },
+      "wallMs": 2048,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T13",
+      "name": "IDs duplicados no estado são detectados e corrigidos pelo servidor",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1563,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "dupState": 0,
+        "domItems": 4,
+        "uniqueDomItems": 4
+      },
+      "wallMs": 1580,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T14",
+      "name": "Exceção durante renderização não congela a aplicação",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1127,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "thrownOutOfRender": null,
+        "renderRequestedAfter": false,
+        "courtCardsWhileMalformed": 8,
+        "errorCardShown": true,
+        "otherCourtsRendered": true,
+        "recoveredRender": true,
+        "uncaughtErrorsDelta": 0
+      },
+      "wallMs": 1173,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T15",
+      "name": "Resultado desconhecido (gravou, resposta perdida): sem rollback cego e sem reenvio",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1665,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "Ana F0 está na Quadra Rápida (confirmado pelo servidor)."
+        ],
+        "blindRollbackSeen": false,
+        "dbStatus": "court",
+        "onCourtState": 1,
+        "inWaitlistState": 0
+      },
+      "wallMs": 1671,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "name": "Eventos durante carga incremental e completa não são descartados",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4111,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "incrementalFinal": "v2",
+        "fullLoadFinal": "v3"
+      },
+      "wallMs": 4135,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T17",
+      "name": "Reconexão Realtime: canal antigo removido, um canal ativo e estado reconciliado",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 5912,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channelsBefore": 1,
+        "channelsAfter": 1,
+        "totalChannelsCreated": 2,
+        "reconciled": true
+      },
+      "wallMs": 5928,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T18",
+      "name": "Logout limpa timers e canais; carga atrasada não repopula o estado",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2131,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channelsAfter": 0,
+        "waitlistAfterLogout": 0,
+        "bookingsAfterLogout": 0
+      },
+      "wallMs": 2136,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T19",
+      "name": "Duas abas: evento storage do perfil Público não apaga o Admin; perfil por aba",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1720,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "waitlistBefore": 6,
+        "waitlistAfter": 6,
+        "bookingsBefore": 3,
+        "bookingsAfter": 3,
+        "adminQueueDom": 6,
+        "currentUserAfter": "esportes",
+        "tabProfile": "esportes",
+        "userAfterReload": "esportes",
+        "deviceDefaultAfterReload": "publico"
+      },
+      "wallMs": 1723,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T20",
+      "name": "Alternância entre as quatro abas (sem erros, sem acúmulo, trava livre)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 10774,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "switches": 20,
+        "maxLive": 9,
+        "liveEnd": 9,
+        "uncaughtErrors": 0,
+        "lockFree": true
+      },
+      "wallMs": 10791,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T21",
+      "name": "Preservação do redesign (HTML renderizado idêntico ao do código original)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 935,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "hasGolden": true,
+        "sections": 6,
+        "differentSections": []
+      },
+      "wallMs": 950,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T22",
+      "name": "Regressão dos fluxos operacionais (banco simulado)",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 5105,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "queueInsert": true,
+        "courtInsert": true,
+        "moveModal": true,
+        "release": true,
+        "revert": true,
+        "editWaitlist": true,
+        "removeWaitlist": true,
+        "manualStatus": true,
+        "swapCourts": true,
+        "noDupes": true,
+        "validators": true
+      },
+      "wallMs": 5109,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T23",
+      "name": "Rajada de 30 eventos Realtime: agrupados, sem excesso de consultas e sem perder o último",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2471,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "events": 30,
+        "readsDuringBurst": 6,
+        "finalObservation": "rajada-29"
+      },
+      "wallMs": 2488,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T24",
+      "name": "Resultado desconhecido sem gravação: reenvio bloqueado enquanto pendente; estado do servidor prevalece",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3154,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "allWritesAfterSecondClick": 1,
+        "fenceWrites": 1,
+        "toasts": [
+          "Este grupo não está mais na fila — nada foi movido.",
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "A movimentação para a Quadra Rápida não foi gravada (confirmado pelo servidor) — pode tentar de novo."
+        ],
+        "secondAttemptWrites": 0,
+        "dbStatus": "waitlist",
+        "copies": 1,
+        "inWaitlist": true,
+        "doubleSubmitInserted": 1,
+        "doubleSubmitWarned": true
+      },
+      "wallMs": 3175,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "T25",
+      "name": "Inscrição parcial (sessão gravada, jogadores não): sem sucesso simulado, grupo visível e aviso",
+      "meta": null,
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1454,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Sem confirmação do servidor para a inscrição — conferindo...",
+          "A inscrição foi gravada, mas os jogadores não conferem com os enviados (ausentes, incompletos ou diferentes). Edite o grupo e salve de novo."
+        ],
+        "sessionWithoutPlayersInDb": true,
+        "visibleInState": true
+      },
+      "wallMs": 1458,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-01",
+      "name": "Carga completa atrasada + gravação local: resposta velha não substitui estado nem retrato confirmado",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Resposta de carga completa iniciada antes de uma gravação não pode sobrescrever o estado nem o snapshot confirmado.",
+        "preparacao": "seed 4 fila/3 quadras; login Esportes; portão segurando a leitura completa de sessions.",
+        "cenario": "carga completa suspensa → movimentação fila→Quadra 7 confirmada → resposta antiga liberada → nova leitura segurada para inspeção.",
+        "esperado": "grupo continua na quadra; snapshot confirmado sem o grupo na fila; nova leitura agendada; estado final = banco.",
+        "limitacoes": "Supabase simulado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1930,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "dbAfterWrite": "court",
+        "refetchScheduled": true,
+        "afterStaleResponse": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 7"
+        },
+        "confirmedSnapshotHasStaleQueue": false,
+        "staleDiscarded": 1,
+        "final": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 7"
+        },
+        "finalDb": "court"
+      },
+      "wallMs": 1934,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-02",
+      "name": "Duas cargas completas com respostas que se inverteriam: nunca concorrentes; vence o dado mais recente",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Duas cargas completas não podem rodar em paralelo nem a mais antiga vencer.",
+        "preparacao": "1ª leitura completa com 400 ms, 2ª com 20 ms.",
+        "cenario": "pedir carga completa, alterar o banco, pedir outra.",
+        "esperado": "2ª leitura só começa após a 1ª; estado final com o dado mais recente.",
+        "limitacoes": "Ordem medida pelo instante de início das leituras no mock."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2150,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "fullReads": 2,
+        "secondStartedAfterFirstEnded": true,
+        "finalObservation": "mais-recente"
+      },
+      "wallMs": 2156,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-03",
+      "name": "Carga completa pedida durante leitura incremental: sem concorrência; estado final = banco",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Carga completa e incremental não concorrem.",
+        "preparacao": "portão na leitura incremental.",
+        "cenario": "evento externo → incremental suspensa → pedido de carga completa → liberar.",
+        "esperado": "carga completa só depois; estado final com as duas mudanças.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1877,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "fullStartedWhileIncrementalInFlight": false,
+        "waitObs": "inc",
+        "courtObs": "so-a-completa-ve"
+      },
+      "wallMs": 1884,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-04",
+      "name": "Resposta obsoleta seguida de reconciliação bem-sucedida",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Após descartar a resposta velha, a nova leitura converge.",
+        "preparacao": "portão na leitura completa.",
+        "cenario": "carga suspensa → gravação → liberar → nova leitura normal.",
+        "esperado": "estado = banco; promessa da carga resolve true.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1594,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "loadResolved": true,
+        "final": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 6"
+        },
+        "dbStatus": "court",
+        "stateEqDb": true
+      },
+      "wallMs": 1598,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-05",
+      "name": "Resposta obsoleta seguida de reconciliação recusada: estado antigo não volta",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Se a leitura posterior falhar, a fila anterior não é restaurada.",
+        "preparacao": "portão na leitura completa; falha em toda leitura de sessions após a gravação.",
+        "cenario": "carga suspensa → gravação → liberar resposta velha → nova leitura recusada → depois liberada.",
+        "esperado": "grupo segue na quadra; snapshot sem dado velho; converge quando a leitura volta.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2069,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "loadResult": false,
+        "afterRefusedReconcile": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 7"
+        },
+        "confirmedHasStaleQueue": false,
+        "finalAfterRecovery": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 7"
+        }
+      },
+      "wallMs": 2074,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-06",
+      "name": "Troca de perfil durante uma carga: resposta de staff não chega ao perfil Público",
+      "meta": {
+        "stb": "STB-118/STB-122",
+        "objetivo": "Mudança de perfil invalida a carga em voo.",
+        "preparacao": "portão na leitura completa.",
+        "cenario": "carga suspensa → logout → Público → liberar resposta.",
+        "esperado": "Público só com dados redigidos; sem cache de staff; sem canal.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2370,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "currentUser": "publico",
+        "waitlistLooksPublic": true,
+        "staffNamesInPublicDom": false,
+        "staffKeys": [],
+        "channels": 0
+      },
+      "wallMs": 2379,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N118-07",
+      "name": "Consultas continuam funcionando após reconexão (depois de resposta descartada)",
+      "meta": {
+        "stb": "STB-118",
+        "objetivo": "Agendador não fica travado após descarte e reconexão.",
+        "preparacao": "",
+        "cenario": "descarte de resposta → queda do canal → reconexão → evento.",
+        "esperado": "1 canal; evento aplicado.",
+        "limitacoes": "Realtime simulado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 5707,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channels": 1,
+        "seen": true
+      },
+      "wallMs": 5711,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-01",
+      "name": "Timeout sem gravação: só diz \"não foi gravada\" depois da prova (cerca de versão) e libera a nova tentativa",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Timeout não é recusa: o cliente busca evidência antes de concluir.",
+        "preparacao": "WRITE_TIMEOUT_MS = 400; portão que nunca libera a gravação.",
+        "cenario": "mover fila→quadra; a requisição expira.",
+        "esperado": "aviso de \"sem confirmação\"; cerca de versão; \"não foi gravada\"; trava liberada.",
+        "limitacoes": "A cerca depende de updated_at + trigger (supabase/schema.sql); sem eles o resultado fica \"não confirmado\"."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1909,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "A movimentação para a Quadra Rápida não foi gravada (confirmado pelo servidor) — pode tentar de novo."
+        ],
+        "dbStatus": "waitlist",
+        "fenceWrites": 1,
+        "where": {
+          "court": 0,
+          "wait": 1,
+          "courtName": null
+        },
+        "lockFreeAfter": true
+      },
+      "wallMs": 1924,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-02",
+      "name": "Timeout com gravação tardia no servidor DEPOIS da cerca: a gravação atrasada não é aplicada",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Abortar o HTTP não cancela a transação; a cerca garante que ela não pegue mais.",
+        "preparacao": "portão na gravação original, liberado após a cerca.",
+        "cenario": "timeout → cerca → servidor executa a gravação original.",
+        "esperado": "a gravação original não altera nenhuma linha (precondição de versão).",
+        "limitacoes": "Postgres real: exige o trigger set_updated_at ativo."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2172,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "fenceWrites": 1,
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "A movimentação para a Quadra Rápida não foi gravada (confirmado pelo servidor) — pode tentar de novo."
+        ],
+        "dbStatus": "waitlist",
+        "where": {
+          "court": 0,
+          "wait": 1,
+          "courtName": null
+        }
+      },
+      "wallMs": 2177,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-03",
+      "name": "Timeout seguido de falha na reconciliação: fica pendente e bloqueado até haver evidência",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Falha da reconciliação não vira confirmação nem recusa.",
+        "preparacao": "gravação presa; leituras de verificação falhando.",
+        "cenario": "timeout → verificação falha → nova tentativa → leitura volta.",
+        "esperado": "pendente + bloqueado; nova tentativa não sai; depois \"não foi gravada\" e liberação.",
+        "limitacoes": "Janela de verificação: 2 s, 4 s, 8 s..."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4825,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "pendingMarker": "[{\"opId\":\"954c3851-5ca7-4ba1-8900-1d1184d75836\",\"v\":2,\"kind\":\"update\",\"id\":\"f000000-0000-4000-8000-000000000001\",\"keys\":[\"f000000-0000-4000-8000-000000000001\",\"court:Quadra Rápida\"],\"target\":{\"status\":\"court\",\"court_id\":\"c000000-0000-4000-8000-000000000008\",\"start_time\":\"13:21:00\",\"end_time\":null,\"registration_time\":\"14:10:00\"},\"incomplete\":false,\"at\":1796142114939}]",
+        "retryWrites": 0,
+        "toastsWhilePending": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "Ainda sem confirmação para a Quadra Rápida. O grupo e a quadra ficam bloqueados até o servidor confirmar.",
+          "Aguarde: a operação anterior com este grupo/quadra ainda não foi confirmada pelo servidor."
+        ],
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "Ainda sem confirmação para a Quadra Rápida. O grupo e a quadra ficam bloqueados até o servidor confirmar.",
+          "Aguarde: a operação anterior com este grupo/quadra ainda não foi confirmada pelo servidor.",
+          "A movimentação para a Quadra Rápida não foi gravada (confirmado pelo servidor) — pode tentar de novo."
+        ],
+        "lockFreeAfter": true,
+        "markerAfter": null
+      },
+      "wallMs": 4830,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-04",
+      "name": "Timeout com sucesso tardio no servidor ANTES da verificação: confirmado, sem mensagem de falha",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Resposta de sucesso perdida → confirmada pela leitura.",
+        "preparacao": "falha 'late-commit' (commit aos 250 ms, resposta nunca chega).",
+        "cenario": "mover; timeout aos 400 ms.",
+        "esperado": "leitura mostra o alvo → \"confirmado pelo servidor\".",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1914,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "Ana F0 está na Quadra Rápida (confirmado pelo servidor)."
+        ],
+        "dbStatus": "court",
+        "where": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra Rápida"
+        }
+      },
+      "wallMs": 1918,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-05",
+      "name": "Resposta de sucesso que chega depois do timeout: estado coerente e sem dupla aplicação",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Resposta 2xx tardia (após abort) não deixa tela e banco divergentes.",
+        "preparacao": "latência de 700 ms na gravação; timeout de 400 ms.",
+        "cenario": "mover; o cliente aborta aos 400; o servidor ainda processa.",
+        "esperado": "mensagem coerente com o banco; uma cópia do grupo.",
+        "limitacoes": "Com a cerca, a gravação original normalmente não pega (0 linhas); o teste aceita os dois desfechos desde que coerentes."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2679,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra Rápida — conferindo...",
+          "A movimentação para a Quadra Rápida não foi gravada (confirmado pelo servidor) — pode tentar de novo."
+        ],
+        "dbStatus": "waitlist",
+        "where": {
+          "court": 0,
+          "wait": 1,
+          "courtName": null
+        },
+        "consistent": true,
+        "saidNotRecorded": true
+      },
+      "wallMs": 2691,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-06",
+      "name": "Duplo envio e reenvio durante pendência: uma única gravação de negócio",
+      "meta": {
+        "stb": "STB-121/STB-110",
+        "objetivo": "Bloquear repetição insegura.",
+        "preparacao": "gravações com 300 ms.",
+        "cenario": "mover pelo modal 2× e pelo arraste durante a 1ª.",
+        "esperado": "1 gravação; 2 avisos.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1753,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "businessWrites": 1,
+        "toasts": [
+          "Este grupo não está mais na fila — nada foi movido.",
+          "Este grupo não está mais na fila (alterado em outro computador).",
+          "Ana F0 movido para a Quadra Rápida"
+        ],
+        "warned": 2,
+        "where": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra Rápida"
+        }
+      },
+      "wallMs": 1770,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-07",
+      "name": "Recarga da página durante operação pendente: marcador mínimo, aviso e bloqueio no novo carregamento",
+      "meta": {
+        "stb": "STB-121",
+        "objetivo": "Recuperação mínima após recarga, sem prometer confirmação.",
+        "preparacao": "operação sem evidência (gravação presa, leituras de verificação falhando).",
+        "cenario": "abrir uma 2ª instância do app na mesma aba (simula F5) com sessão válida.",
+        "esperado": "marcador só com UUIDs/status; aviso; nova tentativa bloqueada na janela.",
+        "limitacoes": "F5 simulado por iframe que compartilha o sessionStorage; não prova confirmação após recarga (o contrato atual do banco não permite)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3326,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "markerSample": "[{\"opId\":\"0f9a865f-f4d1-47cd-8db2-2aa9304c4425\",\"v\":2,\"kind\":\"update\",\"id\":\"f000000-0000-4000-8000-000000000001\",\"keys\":[\"f000000-0000-4000-8000-000000000001\",\"court:Quadra Rápida\"],\"target\":{\"status\":\"court\",\"court_id\":\"c000000-0000-4000-8000-000000000008\",\"start_time\":\"13:22:00\",\"end_time\":null,\"r",
+        "markerHasPersonalData": false,
+        "reloadedRestored": true,
+        "childToastsOnRetry": [
+          "Aguarde: a operação anterior com este grupo/quadra ainda não foi confirmada pelo servidor."
+        ],
+        "childRetryWrites": 0,
+        "childToastsHistory": " 1 operação(ões) iniciada(s) antes da recarga não aparece(m) no servidor — confira antes de repetir. Aguarde: a operação anterior com este grupo/quadra ainda não foi confirmada pelo servidor."
+      },
+      "wallMs": 3332,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-08",
+      "name": "Logout durante gravação: nada da sessão encerrada volta para a tela",
+      "meta": {
+        "stb": "STB-121/STB-122",
+        "objetivo": "Logout invalida continuações de escrita.",
+        "preparacao": "gravação com 400 ms.",
+        "cenario": "mover → logout aos 100 ms.",
+        "esperado": "sem estado/cache/canal/mensagens/consultas da sessão antiga.",
+        "limitacoes": "O servidor aplica a gravação mesmo assim (registrado em serverApplied) — logout não cancela gravações enviadas."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2202,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toastsAfterLogout": [],
+        "readsAfterLogout": 0,
+        "state": {
+          "w": 0,
+          "b": 0
+        },
+        "staffKeys": [],
+        "channels": 0,
+        "serverApplied": true
+      },
+      "wallMs": 2211,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-09",
+      "name": "Dois clientes movem o MESMO grupo ao mesmo tempo: um vence, o outro é avisado; ninguém duplica",
+      "meta": {
+        "stb": "STB-121/STB-120",
+        "objetivo": "Concorrência entre dois clientes.",
+        "preparacao": "cliente B em iframe compartilhando o banco simulado.",
+        "cenario": "A e B movem o mesmo grupo para quadras diferentes; depois grupos diferentes para a mesma quadra.",
+        "esperado": "uma vitória; aviso ao perdedor; uma sessão por quadra; convergência.",
+        "limitacoes": "Dois clientes no mesmo navegador (storage compartilhado, como duas abas)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4414,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "db": {
+          "status": "court",
+          "court": "c000000-0000-4000-8000-000000000006"
+        },
+        "a": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 6"
+        },
+        "b": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 6"
+        },
+        "loserWarned": true,
+        "dbCopies": 1,
+        "onRapida": 1
+      },
+      "wallMs": 4422,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N121-10",
+      "name": "Inscrição sem confirmação + reenvio do mesmo grupo: reaproveita o id e não duplica (STB-110)",
+      "meta": {
+        "stb": "STB-121/STB-110",
+        "objetivo": "Mesmo identificador lógico na nova tentativa.",
+        "preparacao": "INSERT com 'late-commit' (aplicado aos 650 ms, resposta perdida).",
+        "cenario": "inscrever → timeout → reenviar o mesmo grupo após o commit tardio.",
+        "esperado": "1 linha; reenvio reconhece a inscrição anterior (PK).",
+        "limitacoes": "Grupo diferente (outro jogador) gera outro id — idempotência definitiva só no servidor (ETAPA 01b)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2430,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toastsAfterFirst": [
+          "Sem confirmação do servidor para a inscrição — conferindo...",
+          "A inscrição ainda não aparece no servidor (pode chegar com atraso). Se enviar o mesmo grupo de novo, ele não será duplicado."
+        ],
+        "rowsForGroup": 1,
+        "newRows": 1,
+        "toasts": [
+          "Sem confirmação do servidor para a inscrição — conferindo...",
+          "A inscrição ainda não aparece no servidor (pode chegar com atraso). Se enviar o mesmo grupo de novo, ele não será duplicado.",
+          "Adicionado à fila de espera!",
+          "Registro duplicado detectado na tela — atualizando com o servidor."
+        ]
+      },
+      "wallMs": 2438,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-01",
+      "name": "Promoção externa durante reordenação: o grupo promovido não volta para a fila",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "Nenhuma ordenação restaura sessão que saiu da fila.",
+        "preparacao": "gravações de posição com 300 ms.",
+        "cenario": "reordenar; outro computador promove um grupo do lote antes do commit.",
+        "esperado": "grupo continua em quadra; payload só com queue_position.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2082,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "reorderWrites": 4,
+        "reorderPayloadKeys": [
+          "queue_position"
+        ],
+        "usedUpsert": false,
+        "victimDb": "court",
+        "victimInQueueState": false,
+        "stateEqDb": true,
+        "dupes": 0
+      },
+      "wallMs": 2094,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-02",
+      "name": "Exclusão externa durante reordenação: a sessão excluída não é recriada",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "Upsert recriava linha excluída.",
+        "preparacao": "",
+        "cenario": "reordenar; exclusão externa no meio.",
+        "esperado": "linha continua excluída.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2082,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "reorderWrites": 4,
+        "reorderPayloadKeys": [
+          "queue_position"
+        ],
+        "usedUpsert": false,
+        "victimDb": "(excluída)",
+        "victimInQueueState": false,
+        "stateEqDb": true,
+        "dupes": 0,
+        "rowsAfter": 10,
+        "rowsBeforeRemoval": 11
+      },
+      "wallMs": 2095,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-03",
+      "name": "Encerramento externo (desistência/histórico) durante reordenação: status preservado",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "reordenar; outro computador remove o grupo da fila.",
+        "esperado": "continua withdrawn.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2095,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "reorderWrites": 4,
+        "reorderPayloadKeys": [
+          "queue_position"
+        ],
+        "usedUpsert": false,
+        "victimDb": "withdrawn",
+        "victimInQueueState": false,
+        "stateEqDb": true,
+        "dupes": 0
+      },
+      "wallMs": 2099,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-04",
+      "name": "Nova inscrição durante reordenação: grupo novo preservado (no fim, na ordem do servidor)",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "reordenar; inscrição externa no meio.",
+        "esperado": "grupo novo presente e coerente.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2086,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "reorderWrites": 4,
+        "reorderPayloadKeys": [
+          "queue_position"
+        ],
+        "usedUpsert": false,
+        "victimDb": "waitlist",
+        "victimInQueueState": true,
+        "stateEqDb": true,
+        "dupes": 0,
+        "newInDb": true,
+        "newInState": true,
+        "newIsLast": true
+      },
+      "wallMs": 2091,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-05",
+      "name": "Dois clientes reordenando simultaneamente: sem perda, duplicação ou mudança de status; convergência",
+      "meta": {
+        "stb": "STB-113/STB-112",
+        "objetivo": "",
+        "preparacao": "cliente B (iframe).",
+        "cenario": "A e B reordenam ao mesmo tempo.",
+        "esperado": "mesmo conjunto; tudo waitlist; ambos = banco.",
+        "limitacoes": "Posições podem intercalar/empatar (sem perda); ordem serializada é da ETAPA 01b (reorder_waitlist). distinctPositions registrado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3830,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "sameSet": true,
+        "allWaitlist": true,
+        "distinctPositions": 7,
+        "aEqDb": true,
+        "bEqDb": true
+      },
+      "wallMs": 3834,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-06",
+      "name": "Falha parcial na gravação da ordem: reconcilia com o servidor, sem mudar status",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "",
+        "preparacao": "2ª linha do lote recusada (42501).",
+        "cenario": "reordenar.",
+        "esperado": "aviso; tela = servidor.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1828,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "A nova ordem da fila foi recusada pelo servidor — mostrando a ordem do servidor."
+        ],
+        "stateEqDb": true,
+        "allWaitlist": true
+      },
+      "wallMs": 1840,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-07",
+      "name": "Reordenação repetida (50×): gravações coalescidas, estado = DOM = banco",
+      "meta": {
+        "stb": "STB-113",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "50 reordenações seguidas.",
+        "esperado": "menos de 50 lotes; coerência.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2137,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "rowWrites": 4,
+        "batches": 2,
+        "requested": 50,
+        "stateEqDb": true,
+        "stateEqDom": true
+      },
+      "wallMs": 2151,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N113-08",
+      "name": "Rotina das 22h em dois clientes com promoção e exclusão externas: nada recriado, tudo encerrado",
+      "meta": {
+        "stb": "STB-113 (22h)",
+        "objetivo": "Rotina das 22h concorrente e com retrato antigo.",
+        "preparacao": "cliente B; Realtime atrasado 1,5 s; relógio 22:01.",
+        "cenario": "promoção e exclusão externas → A e B encerram ao mesmo tempo.",
+        "esperado": "excluída não volta; promovido vai para histórico (2ª passada); nada ativo.",
+        "limitacoes": "Horário/regra das 22h inalterados."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 6283,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "active": [],
+        "removedRecreated": false,
+        "promotedStatus": "history",
+        "history": 4,
+        "withdrawn": 2,
+        "rowsWithoutPlayers": 0
+      },
+      "wallMs": 6287,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-01",
+      "name": "Logout durante a carga inicial do login: nenhum canal Realtime",
+      "meta": {
+        "stb": "STB-119",
+        "objetivo": "",
+        "preparacao": "portão na leitura completa.",
+        "cenario": "login → logout com a carga suspensa → liberar.",
+        "esperado": "sem canal; sem dados.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 839,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "currentUser": null,
+        "channels": 0,
+        "state": 0,
+        "syncGateHidden": true
+      },
+      "wallMs": 842,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-02",
+      "name": "Falha durante o login: sem exceções, aviso, sem automações; logout limpa o canal",
+      "meta": {
+        "stb": "STB-119",
+        "objetivo": "",
+        "preparacao": "leitura completa recusada.",
+        "cenario": "login.",
+        "esperado": "aviso; hasLoadedOnce false; logout zera canais.",
+        "limitacoes": "Com a sessão ainda válida o canal é legítimo (o Realtime ajuda a recarregar)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1008,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Falha ao carregar dados da nuvem — mostrando último snapshot salvo neste dispositivo."
+        ],
+        "hasLoadedOnce": false,
+        "errors": 0,
+        "channelsWhileLogged": 1,
+        "channelsAfterLogout": 0
+      },
+      "wallMs": 1013,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-03",
+      "name": "Logout seguido de resposta atrasada (latência)",
+      "meta": {
+        "stb": "STB-119",
+        "objetivo": "",
+        "preparacao": "leituras com 300 ms.",
+        "cenario": "login → logout aos 100 ms.",
+        "esperado": "sem canal/dados.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1116,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channels": 0,
+        "state": 0,
+        "user": null
+      },
+      "wallMs": 1120,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-04",
+      "name": "Login imediato com outro perfil: a continuação do login antigo não interfere",
+      "meta": {
+        "stb": "STB-119",
+        "objetivo": "",
+        "preparacao": "portão na 1ª leitura completa.",
+        "cenario": "login Esportes (suspenso) → logout → login Diretora → liberar a resposta antiga.",
+        "esperado": "1 canal (Diretora); estado da carga nova.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1446,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "user": "diretora",
+        "channels": 1,
+        "obs": "visto-pela-diretora",
+        "channelGenIsCurrent": true
+      },
+      "wallMs": 1460,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-05",
+      "name": "Login e logout repetidos (10×): sem canais, intervalos ou erros acumulados",
+      "meta": {
+        "stb": "STB-119/STB-123",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "10 ciclos login/logout (Esportes/Público) com tempos variados.",
+        "esperado": "0 canais; sem intervalos extras.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3154,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channels": 0,
+        "intervalDelta": 0,
+        "errors": 0,
+        "publicPollRunning": false
+      },
+      "wallMs": 3158,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N119-06",
+      "name": "Reconexão após troca de usuário: o timer de reconexão antigo não abre canal",
+      "meta": {
+        "stb": "STB-119",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "queda do canal → logout → login Diretora → esperar o timer antigo.",
+        "esperado": "1 canal.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 5358,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "channels": 1,
+        "user": "diretora"
+      },
+      "wallMs": 5363,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-01",
+      "name": "UUID inexistente: não é sucesso",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "UPDATE por id aleatório.",
+        "esperado": "ok=false, conflict.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1090,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "result": {
+          "ok": false,
+          "conflict": true,
+          "rejected": false,
+          "unknown": false
+        }
+      },
+      "wallMs": 1104,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-02",
+      "name": "Registro excluído durante a atualização",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "exclusão externa durante o UPDATE.",
+        "esperado": "conflito.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1289,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "result": {
+          "ok": false,
+          "conflict": true
+        }
+      },
+      "wallMs": 1312,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-03",
+      "name": "Status alterado externamente: movimentação não é anunciada nem aplicada",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "mover para Quadra 7 enquanto outro computador promove para a Quadra 6.",
+        "esperado": "conflito; Quadra 6 preservada.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1833,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "O grupo ou a Quadra 7 mudou em outro computador — nada foi movido. Atualizando..."
+        ],
+        "db": {
+          "status": "court",
+          "court": "Quadra 6"
+        },
+        "where": {
+          "court": 1,
+          "wait": 0,
+          "courtName": "Quadra 6"
+        }
+      },
+      "wallMs": 1848,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-04",
+      "name": "Atualização recusada por política simulada (RLS: 0 linhas; 42501: recusa)",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": "RLS real não testado (ETAPA 01b)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1181,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "rls": {
+          "ok": false,
+          "conflict": true
+        },
+        "denied": {
+          "ok": false,
+          "rejected": true
+        }
+      },
+      "wallMs": 1199,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-05",
+      "name": "Atualização válida: ok com a linha devolvida e versão atualizada",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1069,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "ok": true,
+        "rowObs": "ok",
+        "versionChanged": true
+      },
+      "wallMs": 1080,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-06",
+      "name": "Resposta ambígua (2xx sem corpo): não é sucesso; a leitura decide",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "",
+        "preparacao": "falha 'ambiguous' (grava e responde sem linhas).",
+        "cenario": "",
+        "esperado": "unknown → leitura → confirmado.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1628,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "direct": {
+          "ok": false,
+          "unknown": true,
+          "ambiguous": true
+        },
+        "toasts": [
+          "Sem confirmação do servidor para a Quadra 7 — conferindo...",
+          "Bruno F1 está na Quadra 7 (confirmado pelo servidor)."
+        ],
+        "dbStatus": "court"
+      },
+      "wallMs": 1640,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N120-07",
+      "name": "Configurações: 0 linhas alteradas não é sucesso",
+      "meta": {
+        "stb": "STB-120",
+        "objetivo": "Mesmo padrão nos outros helpers.",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1224,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "ok": false,
+        "toasts": [
+          "Falha ao salvar na nuvem — dados gravados apenas neste dispositivo."
+        ]
+      },
+      "wallMs": 1247,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-01",
+      "name": "Logout durante gravação recusada: a recusa tardia não restaura dados",
+      "meta": {
+        "stb": "STB-122",
+        "objetivo": "Recusa tardia executava restoreConfirmedSessions().",
+        "preparacao": "gravação com 300 ms e recusa 23505.",
+        "cenario": "mover → logout aos 100 ms.",
+        "esperado": "memória, DOM, snapshot, storage, canais limpos; 0 chamadas novas.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2714,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [],
+        "callsAfterLogout": 0,
+        "memory": {
+          "bookings": 0,
+          "waitlist": 0,
+          "withdrawals": 0,
+          "history": 0,
+          "members": 0
+        },
+        "dom": {
+          "adminGrid": 0,
+          "adminWait": 0
+        },
+        "confirmedSnapshot": true,
+        "staffKeys": [],
+        "channels": 0,
+        "pendingMarker": null
+      },
+      "wallMs": 2720,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-02",
+      "name": "Logout durante gravação confirmada",
+      "meta": {
+        "stb": "STB-122",
+        "objetivo": "",
+        "preparacao": "gravação com 300 ms.",
+        "cenario": "mover → logout.",
+        "esperado": "idem.",
+        "limitacoes": "O servidor aplica a gravação."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2644,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [],
+        "callsAfterLogout": 0,
+        "memory": {
+          "bookings": 0,
+          "waitlist": 0,
+          "withdrawals": 0,
+          "history": 0,
+          "members": 0
+        },
+        "dom": {
+          "adminGrid": 0,
+          "adminWait": 0
+        },
+        "confirmedSnapshot": true,
+        "staffKeys": [],
+        "channels": 0,
+        "pendingMarker": null
+      },
+      "wallMs": 2648,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-03",
+      "name": "Logout durante gravação com resultado desconhecido: nenhuma verificação/cerca da sessão antiga",
+      "meta": {
+        "stb": "STB-122/STB-121",
+        "objetivo": "",
+        "preparacao": "gravação presa; timeout 400 ms.",
+        "cenario": "mover → logout.",
+        "esperado": "sem leituras/cerca após o logout.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2796,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [],
+        "callsAfterLogout": 0,
+        "memory": {
+          "bookings": 0,
+          "waitlist": 0,
+          "withdrawals": 0,
+          "history": 0,
+          "members": 0
+        },
+        "dom": {
+          "adminGrid": 0,
+          "adminWait": 0
+        },
+        "confirmedSnapshot": true,
+        "staffKeys": [],
+        "channels": 0,
+        "pendingMarker": null
+      },
+      "wallMs": 2808,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-04",
+      "name": "Logout com reordenação enfileirada: a reordenação pendente não é gravada",
+      "meta": {
+        "stb": "STB-122/STB-113",
+        "objetivo": "",
+        "preparacao": "gravações de posição com 300 ms.",
+        "cenario": "reordenar (em voo) → reordenar de novo (enfileirada) → logout.",
+        "esperado": "nenhuma gravação nova depois do logout.",
+        "limitacoes": "O lote já enviado pode ser aplicado no servidor (registrado)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2285,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "writesAfterLogout": 0,
+        "memory": 0,
+        "staffKeys": [],
+        "firstBatchMayApply": true
+      },
+      "wallMs": 2290,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-05",
+      "name": "Troca Esportes → Público: só dados redigidos",
+      "meta": {
+        "stb": "STB-122",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "login Esportes → logout → Público.",
+        "esperado": "sem sócios/títulos/cache/canal.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1997,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "user": "publico",
+        "staffKeys": [],
+        "titlesInDom": false,
+        "waitlistPublicShape": true,
+        "membersInState": 0,
+        "adminDom": 0,
+        "channels": 0,
+        "publicHasData": true
+      },
+      "wallMs": 2001,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-06",
+      "name": "Troca Diretora → Público: só dados redigidos",
+      "meta": {
+        "stb": "STB-122",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "login Diretora → logout → Público.",
+        "esperado": "idem.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1396,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "user": "publico",
+        "staffKeys": [],
+        "titlesInDom": false,
+        "waitlistPublicShape": true,
+        "membersInState": 0,
+        "adminDom": 0,
+        "channels": 0,
+        "publicHasData": true
+      },
+      "wallMs": 1401,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N122-07",
+      "name": "Novo login com resposta pendente da sessão anterior: a resposta antiga não afeta a sessão nova",
+      "meta": {
+        "stb": "STB-122",
+        "objetivo": "",
+        "preparacao": "gravação recusada com 700 ms.",
+        "cenario": "mover → logout → novo login → resposta antiga chega.",
+        "esperado": "sem efeito na sessão nova.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3185,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toastsFromOld": [],
+        "readsAfterOld": 0,
+        "newSessionData": true,
+        "stateEqDb": true
+      },
+      "wallMs": 3192,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-01",
+      "name": "Polling público: sem consultas sobrepostas; resposta mais antiga não vence",
+      "meta": {
+        "stb": "STB-123",
+        "objetivo": "",
+        "preparacao": "portão na view pública.",
+        "cenario": "1ª consulta suspensa → 2 pedidos → banco muda → liberar.",
+        "esperado": "0 sobrepostas; termina com o dado novo.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 915,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "overlapping": 0,
+        "bookingsAfter": 1,
+        "dbCourts": 1
+      },
+      "wallMs": 919,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-02",
+      "name": "Público → Esportes durante consulta: resposta pública não sobrescreve o staff",
+      "meta": {
+        "stb": "STB-123",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1995,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "staffShape": true,
+        "titles": true
+      },
+      "wallMs": 2003,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-03",
+      "name": "Esportes → Público durante consulta autenticada",
+      "meta": {
+        "stb": "STB-123/STB-122",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2084,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "publicShape": true,
+        "staffKeys": []
+      },
+      "wallMs": 2087,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-04",
+      "name": "Polling interrompido durante resposta pendente: a resposta é descartada",
+      "meta": {
+        "stb": "STB-123",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 721,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "unchanged": true,
+        "discarded": 1
+      },
+      "wallMs": 724,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-05",
+      "name": "Falha seguida de nova consulta: retomada segura",
+      "meta": {
+        "stb": "STB-123",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 415,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "offline": "OFFLINE",
+        "recovered": true
+      },
+      "wallMs": 419,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N123-06",
+      "name": "Inicialização repetida do polling: um único intervalo",
+      "meta": {
+        "stb": "STB-123",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "10× startPublicPolling().",
+        "esperado": "nenhum intervalo extra.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 605,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "intervalDelta": 0
+      },
+      "wallMs": 608,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N124-01",
+      "name": "Negação por padrão na página: fetch (string/URL/Request), XHR, WebSocket, EventSource, beacon, elemento, domínio fictício",
+      "meta": {
+        "stb": "STB-124",
+        "objetivo": "Política de negação por padrão (não depende de lista de domínios).",
+        "preparacao": "guard.js carregado antes de tudo.",
+        "cenario": "tentativas a destinos fictícios/não resolvíveis e a um padrão tipo Supabase (sem rede: o guard recusa antes).",
+        "esperado": "todas bloqueadas e registradas; /index.html local permitido.",
+        "limitacoes": "O bloqueio de elementos (img/script/css) e redirecionamentos é feito pela camada CDP do runner; aqui só é registrado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 60,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "tries": {
+          "fetch-string": "bloqueado",
+          "fetch-URL": "bloqueado",
+          "fetch-Request": "bloqueado",
+          "padrao-supabase-ficticio": "bloqueado",
+          "relogio-externo": "bloqueado",
+          "xhr": "bloqueado",
+          "websocket": "bloqueado",
+          "eventsource": "bloqueado",
+          "beacon": "bloqueado"
+        },
+        "localAllowed": true,
+        "loggedKinds": [
+          "fetch",
+          "xhr",
+          "websocket",
+          "eventsource",
+          "beacon",
+          "elemento:img"
+        ],
+        "protections": [
+          "fetch",
+          "xhr",
+          "websocket",
+          "eventsource",
+          "beacon",
+          "serviceworker",
+          "worker",
+          "sharedworker",
+          "window.open",
+          "dom-observer"
+        ],
+        "runnerNetworkLayer": {
+          "layers": [
+            "cdp-fetch-deny-default",
+            "dns-off",
+            "dead-proxy"
+          ],
+          "origin": "http://127.0.0.1:35401"
+        }
+      },
+      "wallMs": 64,
+      "networkBlockedByBrowser": [
+        "Image https://img-ficticio-stb124.invalid/a.png"
+      ],
+      "networkBlockedByPageGuard": {
+        "blocked": 13,
+        "kinds": [
+          "fetch",
+          "xhr",
+          "websocket",
+          "eventsource",
+          "beacon",
+          "elemento:img"
+        ]
+      }
+    },
+    {
+      "id": "N124-02",
+      "name": "Redirecionamento local → destino não permitido é bloqueado (camada do navegador)",
+      "meta": {
+        "stb": "STB-124",
+        "objetivo": "",
+        "preparacao": "rota local /__stb124/redirect (servidor do runner) → 302 para .invalid.",
+        "cenario": "fetch local que redireciona.",
+        "esperado": "bloqueado pela interceptação CDP.",
+        "limitacoes": "Só roda pelo runner."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 11,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "runnerNetworkLayer": {
+          "layers": [
+            "cdp-fetch-deny-default",
+            "dns-off",
+            "dead-proxy"
+          ],
+          "origin": "http://127.0.0.1:35401"
+        },
+        "outcome": "bloqueado"
+      },
+      "wallMs": 18,
+      "networkBlockedByBrowser": [
+        "XHR http://redirect-destino-stb124.invalid/segredo"
+      ],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-01",
+      "name": "Reserva substituída por outra durante o arraste: o grupo novo NÃO é movido",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "arrastar a reserva A da Quadra 1; outro computador encerra A e coloca C na Quadra 1; soltar na Quadra 5.",
+        "esperado": "nada movido; C continua na Quadra 1.",
+        "limitacoes": "Arraste pelos callbacks do SortableJS."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1988,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Esta reserva mudou em outro computador durante o arraste — nada foi movido."
+        ],
+        "moveWrites": 0,
+        "q5": [],
+        "aStatus": "history",
+        "newOnQ1": true
+      },
+      "wallMs": 2000,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-02",
+      "name": "Reserva encerrada durante o arraste",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1941,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Esta reserva mudou em outro computador durante o arraste — nada foi movido."
+        ],
+        "moveWrites": 0,
+        "q5": [],
+        "aStatus": "history"
+      },
+      "wallMs": 1959,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-03",
+      "name": "Reserva excluída durante o arraste",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1887,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "toasts": [
+          "Esta reserva mudou em outro computador durante o arraste — nada foi movido."
+        ],
+        "moveWrites": 0,
+        "q5": [],
+        "aStatus": "(excluída)"
+      },
+      "wallMs": 1895,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-04",
+      "name": "Quadra de destino ocupada por outro computador durante o arraste: nada é trocado",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1905,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "moveWrites": 0,
+        "aCourt": true,
+        "dCourt": true,
+        "toasts": [
+          "A Quadra 5 mudou em outro computador durante o arraste — nada foi movido."
+        ]
+      },
+      "wallMs": 1918,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-05",
+      "name": "Drop com identificador desatualizado (cartão de outro grupo)",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "onStart com o grupo 1; drop chega com o cartão do grupo 2.",
+        "esperado": "nada gravado.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1419,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "writes": 0
+      },
+      "wallMs": 1428,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-06",
+      "name": "Drops válidos entre quadras (mover para livre e trocar ocupadas)",
+      "meta": {
+        "stb": "STB-125",
+        "objetivo": "Fluxo válido preservado.",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": "Troca ainda em 3 transações (ETAPA 01b)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2202,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "moved": true,
+        "swapped": true,
+        "stateOk": true
+      },
+      "wallMs": 2208,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N125-07",
+      "name": "Mudança entre a validação do drop e a gravação: precondição no servidor impede mover silenciosamente",
+      "meta": {
+        "stb": "STB-125/STB-120",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1810,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "aStatus": "history",
+        "aCourt": "c000000-0000-4000-8000-000000000001",
+        "toasts": [
+          "O grupo ou a Quadra 5 mudou em outro computador — nada foi movido. Atualizando..."
+        ]
+      },
+      "wallMs": 1819,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-01",
+      "name": "pointercancel: cancela no modo toque; ignorado no DnD nativo (que termina normalmente)",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": "Toque real não testado (evento sintético)."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1602,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "afterFallbackCancel": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "nativeStillActive": true,
+        "afterNativeEnd": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "writes": 0
+      },
+      "wallMs": 1633,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-02",
+      "name": "Admin → Início durante arraste (Sortable.active ainda definido)",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2036,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "during": {
+          "active": true,
+          "sortableActive": true,
+          "bodyClass": true,
+          "scrollRaf": false,
+          "watchdog": true,
+          "dragOverZones": 8
+        },
+        "after": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "live": 0,
+        "writes": 0,
+        "orderUnchanged": true
+      },
+      "wallMs": 2047,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-03",
+      "name": "Admin → Público durante arraste",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2111,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "during": {
+          "active": true,
+          "sortableActive": true,
+          "bodyClass": true,
+          "scrollRaf": false,
+          "watchdog": true,
+          "dragOverZones": 8
+        },
+        "after": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "live": 0,
+        "writes": 0,
+        "orderUnchanged": true
+      },
+      "wallMs": 2115,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-04",
+      "name": "Perda de visibilidade durante arraste",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": "visibilityState simulado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2175,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "during": {
+          "active": true,
+          "sortableActive": true,
+          "bodyClass": true,
+          "scrollRaf": false,
+          "watchdog": true,
+          "dragOverZones": 8
+        },
+        "after": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "live": 9,
+        "writes": 0,
+        "orderUnchanged": true
+      },
+      "wallMs": 2182,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-05",
+      "name": "Gesto interrompido sem nenhum evento (Sortable.active definido): watchdog por inatividade cancela",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "DND_IDLE_CANCEL_MS = 1,5 s (padrão 20 s).",
+        "cenario": "iniciar arraste e não enviar mais nada.",
+        "esperado": "cancelado pelo watchdog.",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4913,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "during": {
+          "active": true,
+          "sortableActive": true,
+          "bodyClass": true,
+          "scrollRaf": false,
+          "watchdog": true,
+          "dragOverZones": 8
+        },
+        "after": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        },
+        "live": 9,
+        "writes": 0,
+        "orderUnchanged": true
+      },
+      "wallMs": 4928,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-06",
+      "name": "Retorno ao Admin e novo arraste após cancelamento: funciona e grava",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": ""
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3610,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "liveBack": 9,
+        "domEqState": true,
+        "newIndexState": 3,
+        "newIndexDb": 3
+      },
+      "wallMs": 3622,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-07",
+      "name": "Cancelamentos repetidos (30×): sem vazamento de listeners, instâncias, rAF ou intervalos",
+      "meta": {
+        "stb": "STB-126",
+        "objetivo": "",
+        "preparacao": "",
+        "cenario": "",
+        "esperado": "",
+        "limitacoes": "listenersNetDelta inclui listeners legítimos dos nós recriados pelo render; o limite é folgado e o valor é registrado."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 11211,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "listenersNetDelta": -8168,
+        "liveDelta": 0,
+        "rafs": 2,
+        "intervalDelta": 0,
+        "cancels": 30,
+        "lock": {
+          "active": false,
+          "sortableActive": false,
+          "bodyClass": false,
+          "scrollRaf": false,
+          "watchdog": false,
+          "dragOverZones": 0
+        }
+      },
+      "wallMs": 11227,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "N126-08",
+      "name": "Render (ex.: evento Realtime) entre o pointerdown e o início do arraste não quebra o gesto (achado no P-01)",
+      "meta": {
+        "stb": "STB-126 (novo: STB-131)",
+        "objetivo": "Render na janela de preparação do gesto.",
+        "preparacao": "",
+        "cenario": "pointerdown → render → dragstart → dragend.",
+        "esperado": "sem exceção; gesto inicia; render adiado aplicado depois.",
+        "limitacoes": "Eventos sintéticos."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1627,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "gesturePendingAfterPointerdown": true,
+        "itemStillConnected": true,
+        "dragStarted": true,
+        "errors": 0,
+        "uncaught": [],
+        "renderApplied": true,
+        "liveDelta": 0,
+        "lock": false
+      },
+      "wallMs": 1635,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "P-01",
+      "name": "Sessão prolongada simulada (~90 s): rajadas, reconexões, arrastes cancelados, reordenações, troca de abas",
+      "meta": {
+        "stb": "Fase E",
+        "objetivo": "Estabilidade de sessão prolongada (curta).",
+        "preparacao": "5.000 registros de histórico sintético.",
+        "cenario": "90 s de atividade mista.",
+        "esperado": "sem erros; 1 canal; ≤ 9 instâncias; estado = banco.",
+        "limitacoes": "NÃO valida 12 horas; não extrapolar."
+      },
+      "status": "PASSOU",
+      "error": null,
+      "ms": 97775,
+      "uncaught": [],
+      "uncaughtStacks": [],
+      "metrics": {
+        "durationS": 96,
+        "cycles": 104,
+        "heapBeforeMB": 12.3,
+        "heapAfterMB": 13.5,
+        "heapMethod": "gc() explícito",
+        "mockLogEntries": 836,
+        "reads": 471,
+        "writes": 354,
+        "errors": 0,
+        "channels": 1,
+        "liveSortables": 9,
+        "listenersNetDelta": -79740,
+        "rafs": 1,
+        "intervals": 3,
+        "renderAdminFirstMs": 2.62,
+        "renderAdminLastMs": 2.54,
+        "stateEqDb": true,
+        "lastObservation": true
+      },
+      "wallMs": 97779,
+      "networkBlockedByBrowser": [],
+      "networkBlockedByPageGuard": {
+        "blocked": 3,
+        "kinds": [
+          "fetch"
+        ]
+      }
+    }
+  ]
+}

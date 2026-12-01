@@ -1,0 +1,73 @@
+# Testes de estabilidade (Sprint 00). Roda em PRs e na master.
+# Nenhum job usa segredos nem acessa o Supabase: o banco é um PostgreSQL
+# descartável do próprio runner, e o app roda com Supabase simulado.
+name: stability
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  node-mock:
+    name: Persistência (Supabase simulado) + runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/stability/node/persistence-01a2-fixes.test.mjs
+      - run: node tests/stability/node/runner-exit.test.mjs
+
+  db-postgres:
+    name: RPCs 01b em PostgreSQL ${{ matrix.pg }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ['15', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.pg }}
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      RQ_PG_URL: postgres://postgres@localhost:5432/postgres
+      NODE_PATH: /tmp/pgmod/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --prefix /tmp/pgmod pg@8
+      - run: node tests/db/rpc-01b.test.mjs
+      - run: node tests/db/client-rpc-01b.test.mjs
+
+  chrome:
+    name: Suíte completa no Chrome (isolamento de rede)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Ubuntu 24.04 restringe user namespaces (sandbox do Chrome) via AppArmor.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: node tests/stability/run-suite.mjs --out /tmp/stb-results
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-results
+          path: /tmp/stb-results

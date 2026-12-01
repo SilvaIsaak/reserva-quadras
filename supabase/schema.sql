@@ -340,3 +340,13 @@ alter publication supabase_realtime add table sessions, session_players, courts,
 -- $$;
 -- grant execute on function sync_member_names(uuid, text[]) to authenticated;
 -- ------------------------------------------------------------
+
+-- ------------------------------------------------------------
+-- MIGRAÇÕES EM supabase/migrations/ (aplicar em ordem, uma vez):
+--   2026-11-19-session-players-on-delete.sql  → member_id ON DELETE SET NULL
+--   2026-12-01-etapa01b-rpcs-transacionais.sql → RPCs transacionais da 01b
+-- Projeto NOVO: rode este arquivo e depois as duas migrações.
+-- Projeto existente: siga docs/stability/sprint-00/etapa-01b/IMPLANTACAO-E-ROLLBACK.md
+-- (backup, ordem, validação e reversão). O app só usa as RPCs quando
+-- RPC01B_ENABLED = true em js/supabase/persistence.js.
+-- ------------------------------------------------------------

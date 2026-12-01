@@ -176,7 +176,7 @@ function _doReleaseCourt(court, until) {
                         state.bookings.push(entry);
                         saveLocal();
                         render();
-                        const r = await dbUpdateSessionR(entry.id, { status: 'court', court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom }, null, { expect: { status: 'waitlist' }, critical: true });
+                        const r = await dbPromoteToCourtR(entry.id, { court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom });
                         if (!r.ok) {
                             // Outro dispositivo ocupou a quadra entre a liberação e a
                             // confirmação da promoção (sessions_court_active_unique),

@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "preMigrationDeleteCode": "23503"
+  },
+  "results": [
+    {
+      "id": "DB-01",
+      "title": "Migrações aplicadas sobre o schema da master com fixtures: dados preservados, reaplicação idempotente",
+      "status": "passed",
+      "ms": 6
+    },
+    {
+      "id": "DB-02",
+      "title": "Excluir título com jogos registrados: member_id vira null; partidas, name_snapshot e title_snapshot intactos",
+      "status": "passed",
+      "ms": 29
+    },
+    {
+      "id": "DB-03",
+      "title": "STB-112: empates de queue_position resolvidos por created_at e id; TV (view) e reorder_waitlist usam a mesma ordem",
+      "status": "passed",
+      "ms": 36
+    },
+    {
+      "id": "DB-04",
+      "title": "reorder_waitlist: só reposiciona quem está na fila; ids que saíram são ignorados; inscrições de outro computador vão para o fim",
+      "status": "passed",
+      "ms": 37
+    },
+    {
+      "id": "DB-05",
+      "title": "Corrida: reordenação × promoção, × encerramento das 22h (UPDATE condicional atual) e × inscrição — 3 conexões",
+      "status": "passed",
+      "ms": 112
+    },
+    {
+      "id": "DB-06",
+      "title": "Promoção simultânea: dois grupos para a mesma quadra e o mesmo grupo para duas quadras — um vence, o outro recebe conflito",
+      "status": "passed",
+      "ms": 90
+    },
+    {
+      "id": "DB-07",
+      "title": "promote_to_court: repetição segura, horários preservados, patch só nas chaves enviadas, estado esperado conferido",
+      "status": "passed",
+      "ms": 30
+    },
+    {
+      "id": "DB-08",
+      "title": "create_session: duplo envio simultâneo com o mesmo UUID não duplica; composição divergente devolve mismatch; filas sem empate",
+      "status": "passed",
+      "ms": 85
+    },
+    {
+      "id": "DB-09",
+      "title": "create_session é atômico: jogador inválido aborta tudo; quadra ocupada devolve conflito sem gravar",
+      "status": "passed",
+      "ms": 34
+    },
+    {
+      "id": "DB-10",
+      "title": "Timeout: transação abortada não grava e a repetição aplica; confirmação tardia faz a repetição devolver \"already\"",
+      "status": "passed",
+      "ms": 374
+    },
+    {
+      "id": "DB-11",
+      "title": "swap_courts: troca atômica, repetição segura, conflito se uma reserva mudou; concorre com promoção sem deadlock",
+      "status": "passed",
+      "ms": 110
+    },
+    {
+      "id": "DB-12",
+      "title": "set_manual_status: arquiva a atividade e cria o status numa transação; conflito se a quadra mudou; rollback total em erro",
+      "status": "passed",
+      "ms": 38
+    },
+    {
+      "id": "DB-13",
+      "title": "revert_session: volta para a quadra livre ou para a frente da fila (renumerada); idempotente; recusa quadra ocupada",
+      "status": "passed",
+      "ms": 43
+    },
+    {
+      "id": "DB-14",
+      "title": "Permissões por perfil: diretora só lê; anon só vê as views; RPCs recusam quem não é esportes",
+      "status": "passed",
+      "ms": 55
+    },
+    {
+      "id": "DB-15",
+      "title": "Estresse com 3 conexões: operações aleatórias concorrentes mantêm as invariantes e não geram deadlock",
+      "status": "passed",
+      "ms": 710,
+      "stats": {
+        "applied": 150,
+        "conflict": 11,
+        "direct": 19
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "results": [
+    {
+      "id": "CR-01",
+      "title": "Promoção (moveToCourt do app) pela RPC: uma chamada, grava horários calculados no cliente, repetição devolve \"already\"",
+      "status": "passed",
+      "ms": 48
+    },
+    {
+      "id": "CR-02",
+      "title": "Dois computadores promovem grupos diferentes para a mesma quadra: um confirma, o outro recebe conflito, mensagem correta e nada gravado",
+      "status": "passed",
+      "ms": 38
+    },
+    {
+      "id": "CR-03",
+      "title": "Timeout com confirmação tardia: o cliente desiste, a resolução repete a RPC e confirma (\"already\"), sem duplicar nem falsa recusa",
+      "status": "passed",
+      "ms": 232
+    },
+    {
+      "id": "CR-04",
+      "title": "Inscrição pelo app (dbInsertSessionR): sessão + jogadores numa transação; fila recebe posição do servidor; dois computadores sem empate",
+      "status": "passed",
+      "ms": 51
+    },
+    {
+      "id": "CR-05",
+      "title": "Duplo envio e resposta perdida: mesmo UUID não duplica; composição divergente com o mesmo UUID não é dada como equivalente",
+      "status": "passed",
+      "ms": 51
+    },
+    {
+      "id": "CR-06",
+      "title": "Reordenação pelo app (persistWaitlistOrder) concorrendo com promoção e com o encerramento das 22h de outros computadores",
+      "status": "passed",
+      "ms": 99
+    },
+    {
+      "id": "CR-07",
+      "title": "Troca entre quadras pelo arraste do app (handleDropOnCourt) usa swap_courts: uma transação, sem estado intermediário",
+      "status": "passed",
+      "ms": 30
+    },
+    {
+      "id": "CR-08",
+      "title": "Status manual (_setCourtStatusRpc): arquiva e cria numa transação; quadra mudada em outro computador → conflito sem gravar",
+      "status": "passed",
+      "ms": 47
+    },
+    {
+      "id": "CR-09",
+      "title": "Reversão do histórico (revertHistoryEntry) para a quadra e para a frente da fila, pela RPC",
+      "status": "passed",
+      "ms": 35
+    },
+    {
+      "id": "CR-10",
+      "title": "Troca de login durante operação pendente: a resposta antiga é ignorada e nenhuma repetição/gravação dependente sai depois do logout",
+      "status": "passed",
+      "ms": 238
+    },
+    {
+      "id": "CR-11",
+      "title": "Rollback: inscrição com jogador inválido é recusada (22023) e NADA fica gravado; perfil diretora é recusado (42501)",
+      "status": "passed",
+      "ms": 45
+    },
+    {
+      "id": "CF-01",
+      "title": "Chave ligada e banco SEM as funções (produção antes do SQL): 1 tentativa → PGRST202/42883 → caminho da 01a.2, sem nova tentativa",
+      "status": "passed",
+      "ms": 4
+    },
+    {
+      "id": "CF-02",
+      "title": "Chave desligada (padrão desta entrega): nenhuma chamada às RPCs da 01b",
+      "status": "passed",
+      "ms": 3
+    },
+    {
+      "id": "CF-03",
+      "title": "STB-112 no Admin: empates de queue_position ordenados por created_at (com microssegundos) e id, igual ao banco",
+      "status": "passed",
+      "ms": 2
+    }
+  ]
+}

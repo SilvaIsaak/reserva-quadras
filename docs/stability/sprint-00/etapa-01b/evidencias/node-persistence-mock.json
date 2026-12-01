@@ -1,0 +1,552 @@
+{
+  "root": "/home/claude/rq",
+  "node": "v22.23.5",
+  "at": "2026-12-01T16:17:42.264Z",
+  "summary": {
+    "expected": 36,
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "notRun": 0
+  },
+  "results": [
+    {
+      "id": "NA-01",
+      "stb": "STB-109/121",
+      "name": "Erro retornado na leitura dos jogadores (2 esperados) → pendente, não \"applied\"",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 11,
+      "m": {
+        "state": "unresolved"
+      }
+    },
+    {
+      "id": "NA-02",
+      "stb": "STB-109/121",
+      "name": "Exceção na leitura dos jogadores → pendente",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "unresolved"
+      }
+    },
+    {
+      "id": "NA-03",
+      "stb": "STB-109/121",
+      "name": "Resposta inválida (2xx sem lista) na leitura dos jogadores → pendente",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "state": "unresolved"
+      }
+    },
+    {
+      "id": "NA-04",
+      "stb": "STB-109/121",
+      "name": "Lista vazia para 2 esperados → gravação parcial",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "partial"
+      }
+    },
+    {
+      "id": "NA-05",
+      "stb": "STB-109/121",
+      "name": "Lista incompleta (1 de 2) → gravação parcial",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "partial"
+      }
+    },
+    {
+      "id": "NA-06",
+      "stb": "STB-109/121",
+      "name": "Grupo completo e idêntico ao enviado → applied",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "state": "applied"
+      }
+    },
+    {
+      "id": "NA-07",
+      "stb": "STB-109/121",
+      "name": "Mesmo tamanho, composição diferente → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 6,
+      "m": {
+        "state": "partial"
+      }
+    },
+    {
+      "id": "NA-08",
+      "stb": "STB-109/121",
+      "name": "Mesmos jogadores em ordem trocada (position faz parte do contrato) → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "partial"
+      }
+    },
+    {
+      "id": "NA-09",
+      "stb": "STB-109/121",
+      "name": "Mesmos nomes com título diferente → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "state": "partial"
+      }
+    },
+    {
+      "id": "NA-10",
+      "stb": "STB-109/121",
+      "name": "Zero jogadores esperados (aula automática): leitura válida vazia → applied; leitura com erro → pendente",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "validEmpty": "applied",
+        "readError": "unresolved"
+      }
+    },
+    {
+      "id": "NA-11",
+      "stb": "STB-109/121",
+      "name": "Tela (_settleInsert): falha ao ler jogadores não mostra sucesso; fica pendente e a verificação em 2º plano confirma depois",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2403,
+      "m": {
+        "outcome": "unresolved",
+        "toastsBefore": [
+          "Sem confirmação do servidor para a inscrição — conferindo...",
+          "A inscrição chegou ao servidor, mas ainda não foi possível conferir os jogadores — conferindo em segundo plano."
+        ],
+        "marker": "[{\"opId\":\"715fbb29-99a9-4355-b791-6dc520c93925\",\"v\":2,\"kind\":\"insert\",\"id\":\"00000000-0000-4000-8000-000000000001\",\"keys\":[],\"target\":{},\"incomplete\":false,\"at\":1796141859459}]",
+        "toastsAfter": [
+          "Uma inscrição sem confirmação chegou ao servidor e já aparece na tela."
+        ],
+        "markerAfter": null
+      }
+    },
+    {
+      "id": "NA-12",
+      "stb": "STB-109/121",
+      "name": "settleWrite (caminho das aulas automáticas): leitura válida incompleta → \"partial\" imediato, não pendência genérica",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4,
+      "m": {
+        "outcome": "partial",
+        "toasts": [
+          "Sem confirmação do servidor — conferindo o estado real...",
+          "PARCIAL"
+        ]
+      }
+    },
+    {
+      "id": "NB-01",
+      "stb": "STB-121",
+      "name": "Promoção para Quadra 2 às 13:00; releitura mostra Quadra 2 às 14:00 → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "state": "superseded",
+        "target": {
+          "status": "court",
+          "court_id": "c2",
+          "start_time": "13:00:00",
+          "end_time": null,
+          "registration_time": "12:30:00"
+        }
+      }
+    },
+    {
+      "id": "NB-02",
+      "stb": "STB-121",
+      "name": "Equivalência de formato: pedido 13:00, banco devolve 13:00:00 → applied",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "applied"
+      }
+    },
+    {
+      "id": "NB-03",
+      "stb": "STB-121",
+      "name": "Campo omitido no patch não é comparado (end_time de outro valor) → applied",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "applied",
+        "target": {
+          "status": "court",
+          "court_id": "c2",
+          "start_time": "13:00:00"
+        }
+      }
+    },
+    {
+      "id": "NB-04",
+      "stb": "STB-121",
+      "name": "Limpeza explícita (endTime: null) e banco com end_time preenchido por outro → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 1,
+      "m": {
+        "state": "superseded"
+      }
+    },
+    {
+      "id": "NB-05",
+      "stb": "STB-121",
+      "name": "Duas promoções concorrentes do mesmo grupo para a Quadra 2 (13:00 aqui, 14:00 no outro computador)",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 204,
+      "m": {
+        "state": "superseded",
+        "dbStart": "14:00:00",
+        "lateRows": 1
+      }
+    },
+    {
+      "id": "NB-06",
+      "stb": "STB-121",
+      "name": "LIMITE DOCUMENTADO: outro operador pede exatamente o mesmo estado → applied (sem autoria)",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "state": "applied",
+        "note": "Os efeitos pedidos estão no banco; o cliente não distingue quem gravou. Autoria exige id de operação persistido (ETAPA 01b)."
+      }
+    },
+    {
+      "id": "NB-07",
+      "stb": "STB-121",
+      "name": "Marcador LEGADO (só status/court_id) após recarga → não confirma; mantém bloqueio",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "toasts": [
+          "1 operação(ões) iniciada(s) antes da recarga não aparece(m) no servidor — confira antes de repetir."
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "NB-08",
+      "stb": "STB-121",
+      "name": "Marcador novo após recarga: 13:00:00 no estado → confirma; 14:00 → não confirma",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 6,
+      "m": {
+        "marker": [
+          {
+            "opId": "72549ed8-b1f4-4927-b4b4-f96f6d175b99",
+            "v": 2,
+            "kind": "update",
+            "id": "00000000-0000-4000-8000-000000000009",
+            "keys": [
+              "00000000-0000-4000-8000-000000000009"
+            ],
+            "target": {
+              "status": "court",
+              "court_id": "c2",
+              "start_time": "13:00:00",
+              "end_time": null,
+              "registration_time": "12:30:00"
+            },
+            "incomplete": false,
+            "at": 1796141862085
+          }
+        ],
+        "same": [
+          "1 operação(ões) feita(s) antes da recarga foi(ram) confirmada(s) pelo servidor."
+        ],
+        "other": [
+          "1 operação(ões) iniciada(s) antes da recarga não aparece(m) no servidor — confira antes de repetir."
+        ]
+      }
+    },
+    {
+      "id": "NB-09",
+      "stb": "STB-121",
+      "name": "Filtro de versão e cerca preservados: sem gravação e sem mudança → \"not-applied\" com cerca",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4,
+      "m": {
+        "state": "not-applied",
+        "fences": 1,
+        "versionFilter": true
+      }
+    },
+    {
+      "id": "NC-01",
+      "stb": "STB-119/122",
+      "name": "2 gravações na mesma linha; logout com a 1ª presa → 0 envios novos; a 1ª (já enviada) é distinguida",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 23,
+      "m": {
+        "sentBeforeLogout": [
+          "sessions.update observation"
+        ],
+        "sentAfterLogout": [],
+        "r2": {
+          "ok": false,
+          "stale": true,
+          "notSent": true
+        },
+        "dbObservation": "primeira"
+      }
+    },
+    {
+      "id": "NC-02",
+      "stb": "STB-119/122",
+      "name": "Gravação dependente (jogadores) após espera: logout entre a sessão e os jogadores → RPC não enviada",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 11,
+      "m": {
+        "sentAfterLogout": []
+      }
+    },
+    {
+      "id": "NC-03",
+      "stb": "STB-119/122",
+      "name": "Troca de sessão entre a RESPOSTA da 1ª escrita e o ENVIO da 2ª → 2ª não sai",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "writes": [
+          "sessions.update observation"
+        ]
+      }
+    },
+    {
+      "id": "NC-04",
+      "stb": "STB-119/122",
+      "name": "Após logout+login: sem aviso de sucesso, sem trava residual, próxima ação válida funciona",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 12,
+      "m": {
+        "second": "stale-session",
+        "toastsNewProfile": [],
+        "lockFree": true,
+        "nextOk": true,
+        "db": "nova sessão"
+      }
+    },
+    {
+      "id": "NC-05",
+      "stb": "STB-119/122",
+      "name": "Inscrição: logout entre a sessão e os jogadores → RPC de jogadores não enviada",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 15,
+      "m": {
+        "sentAfterLogout": [],
+        "result": {
+          "ok": false,
+          "stale": true
+        }
+      }
+    },
+    {
+      "id": "NC-06",
+      "stb": "STB-119/122/113",
+      "name": "Reordenação enfileirada atrás de gravação presa: logout → 0 UPDATE de posição",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 21,
+      "m": {
+        "sentAfterLogout": []
+      }
+    },
+    {
+      "id": "NC-07",
+      "stb": "STB-119/122/121",
+      "name": "Cerca de versão não é enviada se o logout ocorrer durante a leitura de verificação",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 11,
+      "m": {
+        "state": "stale-session",
+        "sentAfterLogout": []
+      }
+    },
+    {
+      "id": "NC-08",
+      "stb": "STB-119/122",
+      "name": "endOp da sessão encerrada não libera a trava da sessão nova (achado novo)",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "stillLocked": true
+      }
+    },
+    {
+      "id": "NA-13",
+      "stb": "STB-109/121",
+      "name": "Recarga: inscrição Ana(101)+Bia(202) pendente; servidor tem Ana(101)+Carla(303) → sem sucesso, pede conferência dos jogadores",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4,
+      "m": {
+        "outcome": "unresolved",
+        "marker": [
+          {
+            "opId": "8325b7aa-9751-43a8-9968-e64024702074",
+            "v": 2,
+            "kind": "insert",
+            "id": "00000000-0000-4000-8000-000000000030",
+            "keys": [],
+            "target": {},
+            "incomplete": false,
+            "at": 1796141862193
+          }
+        ],
+        "markerHasNames": false,
+        "toasts": [
+          {
+            "msg": "1 inscrição(ões) feita(s) antes da recarga ficou(aram) sem confirmação dos jogadores — confira os jogadores do grupo antes de repetir.",
+            "type": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "NA-14",
+      "stb": "STB-109/121",
+      "name": "Recarga: mesma composição e mesma quantidade → ainda sem sucesso (contagem não é evidência)",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "toasts": [
+          {
+            "msg": "1 inscrição(ões) feita(s) antes da recarga ficou(aram) sem confirmação dos jogadores — confira os jogadores do grupo antes de repetir.",
+            "type": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "NA-15",
+      "stb": "STB-109/121",
+      "name": "Recarga: inscrição com ZERO jogadores (marcador só com contagem) → sem sucesso",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 4,
+      "m": {
+        "outcome": "unresolved",
+        "toasts": [
+          {
+            "msg": "1 inscrição(ões) feita(s) antes da recarga ficou(aram) sem confirmação dos jogadores — confira os jogadores do grupo antes de repetir.",
+            "type": "warning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "NC-09",
+      "stb": "STB-119/122",
+      "name": "Troca entre quadras: logout+login com o 1º UPDATE retido → 0 UPDATEs e 0 avisos da operação antiga; trava nova preservada",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 28,
+      "m": {
+        "firstReached": true,
+        "newOpOpened": true,
+        "sentAfterRelog": [],
+        "toastsNewSession": [],
+        "newLockHeld": true,
+        "db": {
+          "A": null,
+          "B": "c2"
+        }
+      }
+    },
+    {
+      "id": "NC-10",
+      "stb": "STB-119/122",
+      "name": "Troca entre quadras: logout+login durante a COMPENSAÇÃO (3º passo recusado) → 2ª compensação não sai",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 27,
+      "m": {
+        "compReached": true,
+        "sentAfterRelog": [],
+        "toastsNewSession": [],
+        "newLockHeld": true
+      }
+    },
+    {
+      "id": "NC-11",
+      "stb": "STB-119/122",
+      "name": "CONTROLE POSITIVO: troca entre duas quadras ocupadas sem troca de sessão",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 3,
+      "m": {
+        "writes": [
+          "sessions.update court_id",
+          "sessions.update court_id",
+          "sessions.update court_id"
+        ],
+        "db": {
+          "A": "c2",
+          "B": "c1"
+        },
+        "toasts": [
+          "Jogos trocados entre Quadra 1 e Quadra 2"
+        ],
+        "lockFree": true
+      }
+    },
+    {
+      "id": "NC-12",
+      "stb": "STB-119/122",
+      "name": "CONTROLE POSITIVO: 3º passo recusado sem troca de sessão → as duas compensações saem e o banco volta à origem",
+      "status": "PASSOU",
+      "error": null,
+      "ms": 2,
+      "m": {
+        "writes": [
+          "sessions.update court_id",
+          "sessions.update court_id",
+          "sessions.update court_id",
+          "sessions.update court_id",
+          "sessions.update court_id"
+        ],
+        "db": {
+          "A": "c1",
+          "B": "c2"
+        }
+      }
+    }
+  ]
+}

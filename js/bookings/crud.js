@@ -171,6 +171,18 @@ async function _persistClosing(items, opts, currentDate) {
 
 // Grava uma reserva no histórico com as métricas derivadas já calculadas.
 function archiveBookingToHistory(booking, reason, endTimeStr) {
+    // Devolve a promessa para quem precisa esperar a quadra ficar livre no
+    // banco antes de inserir outra sessão nela (índice único por quadra).
+    // Precondição: a reserva AINDA está nesta quadra (STB-120/125).
+    const a = _buildArchive(booking, reason, endTimeStr);
+    state.history.push(a.historyEntry);
+    return dbUpdateSession(booking.id, a.patch, null, { expect: { status: 'court', court: booking.court }, critical: true });
+}
+
+// Calcula o arquivamento (sem efeitos): a entrada do histórico da tela, com
+// as métricas derivadas, e o patch para o banco. Compartilhado pelo caminho
+// da 01a.2 e pelo status manual transacional da 01b.
+function _buildArchive(booking, reason, endTimeStr) {
     const now = getAccurateNow();
     const endTime = endTimeStr || now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
@@ -193,7 +205,7 @@ function archiveBookingToHistory(booking, reason, endTimeStr) {
         } catch (e) {}
     }
 
-    state.history.push({
+    const historyEntry = {
         ...booking,
         date: getTodayDate(),
         weekday: getWeekdayName(),
@@ -205,15 +217,12 @@ function archiveBookingToHistory(booking, reason, endTimeStr) {
         periodoStr: getPeriodoStr(booking.startTime),
         activity: booking.type === 'lesson' ? "AULA" : (booking.activity || "OUTRO"),
         encerradoPor: reason
-    });
-    // Devolve a promessa para quem precisa esperar a quadra ficar livre no
-    // banco antes de inserir outra sessão nela (índice único por quadra).
-    // Precondição: a reserva AINDA está nesta quadra (STB-120/125).
-    return dbUpdateSession(booking.id, {
+    };
+    return { historyEntry, patch: {
         status: 'history', date: getTodayDate(), weekday: getWeekdayName(), endTime,
         playDuration: playDuration > 0 ? playDuration : 0, waitDuration: waitDuration > 0 ? waitDuration : 0,
         encerradoPor: reason
-    }, null, { expect: { status: 'court', court: booking.court }, critical: true });
+    } };
 }
 
 // Retrato das reservas/fila "de ontem" capturado na primeira detecção de
@@ -473,7 +482,7 @@ async function _moveWaitlistEntryToCourt(waitIdx, court, op) {
         saveLocal();
         render(); closeMoveModal();
         // Precondição: o grupo AINDA está na fila, na versão que esta tela viu.
-        const r = await dbUpdateSessionR(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime }, null, { expect: { status: 'waitlist' }, critical: true });
+        const r = await dbPromoteToCourtR(entry.id, { court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime });
         if (!r.ok) {
             // Nunca devolve o grupo à fila por splice (duplicava quando uma
             // recarga chegava no meio — STB-111). Recusa/conflito → estado
@@ -604,6 +613,9 @@ async function setCourtStatus(type) {
                 return;
             }
         }
+        // ETAPA 01b: arquivar a atividade e criar o status numa transação
+        // (set_manual_status). Sem a RPC, segue o caminho da 01a.2 abaixo.
+        if (rpc01bActive() && await _setCourtStatusRpc(_court, _existing, type, obs)) { closeAdminModal(); return; }
         // Encerrar a sessão anterior NO BANCO antes de inserir a nova: o índice
         // sessions_court_active_unique só permite uma sessão ativa por quadra.
         // Antes, trocar um status manual por outro (Chuva → Bloqueio) não
@@ -637,6 +649,38 @@ async function setCourtStatus(type) {
         } finally { endOp(op); }
     }
     closeAdminModal();
+}
+
+// Devolve false se a RPC não existe no banco (nada foi gravado: o chamador
+// segue o caminho anterior); true quando a operação foi tratada aqui.
+async function _setCourtStatusRpc(court, existing, type, obs) {
+    const gen = currentSessionGen();
+    const op = beginOp(['court:' + court]);
+    if (!op) { await reconcileSessions(); return true; }
+    try {
+        const statusBooking = {
+            id: newSessionId(), court, type, activity: type.toUpperCase(),
+            players: [type.toUpperCase()], observation: obs, startTime: new Date().toTimeString().slice(0, 5)
+        };
+        // Arquivamento calculado sem tocar na tela (só vale se o servidor confirmar).
+        const archive = existing ? _buildArchive(existing, `encerrado_por_${type}`) : null;
+        const r = await dbSetManualStatusR(court, existing, archive ? archive.patch : null, statusBooking, { gen });
+        if (r === null) return false;
+        if (!isSessionCurrent(gen)) return true;
+        if (r.ok) {
+            if (archive && !state.history.some(h => String(h.id) === String(existing.id) && h.date === archive.historyEntry.date)) state.history.push(archive.historyEntry);
+            state.bookings = state.bookings.filter(b => b.court !== court && String(b.id) !== String(statusBooking.id)).concat(statusBooking);
+            saveLocal();
+            render();
+            showToast(r.already ? 'Status da quadra já estava atualizado (confirmado pelo servidor).' : 'Status da quadra atualizado!', 'success');
+            return true;
+        }
+        await _settleInsert(r, statusBooking, {
+            rejectedMsg: `Não foi possível alterar o status da ${court} — atualizando...`,
+            conflictMsg: `A ${court} mudou em outro computador — o status não foi alterado. Atualizando...`
+        });
+        return true;
+    } finally { endOp(op); }
 }
 
 const bookingForm = document.getElementById('booking-form');
@@ -687,11 +731,20 @@ if(bookingForm) {
 // Uma inscrição sem resposta NÃO é dada como "não gravada" (STB-121): se
 // ainda não aparece no servidor, pode chegar com atraso. O aviso diz isso, e
 // o mesmo grupo reenviado reaproveita o id (sem duplicata).
-async function _settleInsert(r, entry, { rejectedMsg, okMsg, sig } = {}) {
+async function _settleInsert(r, entry, { rejectedMsg, conflictMsg, okMsg, sig } = {}) {
     const gen = r.gen;
     if (!isSessionCurrent(gen)) return 'stale-session';
     if (r.ok) { forgetInsertId(entry.id); if (okMsg) showToast(okMsg, 'success'); return 'ok'; }
-    if (!r.unknown) return settleWrite(r, { rejectedMsg });
+    // ETAPA 01b (create_session): o id já existe no servidor com OUTRA
+    // composição de jogadores — nada foi gravado e a inscrição existente não
+    // é dada como equivalente.
+    if (r.mismatch) {
+        forgetInsertId(entry.id);
+        showToast('Já existe uma inscrição com este identificador e jogadores diferentes (ordem, nome ou título). Nada foi gravado — confira a fila antes de enviar de novo.', 'error');
+        await reconcileSessions(null, 'info', { restore: true, gen });
+        return 'mismatch';
+    }
+    if (!r.unknown) return settleWrite(r, { rejectedMsg, conflictMsg });
     showToast('Sem confirmação do servidor para a inscrição — conferindo...', 'warning');
     const v = r.resolve ? await r.resolve() : { state: 'unresolved' };
     if (!isSessionCurrent(gen)) return 'stale-session';
@@ -705,6 +758,13 @@ async function _settleInsert(r, entry, { rejectedMsg, okMsg, sig } = {}) {
         showToast('A inscrição foi gravada, mas os jogadores não conferem com os enviados (ausentes, incompletos ou diferentes). Edite o grupo e salve de novo.', 'error');
         await reconcileSessions(null, 'info', { restore: false, gen });
         return 'partial';
+    }
+    // ETAPA 01b: a repetição idempotente provou que a inscrição NÃO está
+    // gravada e não será mais (ex.: a quadra foi ocupada por outro computador).
+    if (v.state === 'not-applied' || v.state === 'superseded') {
+        forgetInsertId(entry.id);
+        await reconcileSessions(conflictMsg || rejectedMsg || 'A inscrição não foi gravada — mostrando o estado do servidor.', 'warning', { gen });
+        return 'not-applied';
     }
     rememberUnknownInsert(sig, entry.id);
     // STB-109/121: sessão vista, jogadores não verificados (leitura falhou) —
@@ -797,7 +857,8 @@ function handleWaitlistSortEnd(el, evt) {
 // uma ordem antiga nunca é gravada depois de uma mais nova.
 // Desde o pedido até a gravação terminar, a ordem conta como mudança local
 // pendente: leituras que voltarem nesse meio são descartadas (STB-118).
-// LIMITAÇÃO (ETAPA 01b, reorder_waitlist): N transações, não uma.
+// ETAPA 01b: com a RPC ativa (RPC01B_ENABLED), uma transação por ordem
+// (reorder_waitlist); sem ela, N transações (caminho da 01a.2).
 const _reorderQ = { desired: null, running: false, tracked: false, promise: Promise.resolve(), stats: { requested: 0, batches: 0, rowWrites: 0, left: 0, unknown: 0, rejected: 0 } };
 function persistWaitlistOrder(order) {
     const Q = _reorderQ;
@@ -823,8 +884,17 @@ async function _runReorderQueue() {
             const changes = [];
             ordered.forEach((id, i) => { if (getServerQueuePos(id) !== i) changes.push({ id, pos: i }); });
             if (!changes.length) continue;
-            Q.stats.batches++; Q.stats.rowWrites += changes.length;
-            const r = await dbReorderWaitlist(changes);
+            Q.stats.batches++;
+            // ETAPA 01b: a ordem inteira numa transação (reorder_waitlist). Sem
+            // a RPC, o caminho da 01a.2: um UPDATE condicional por linha mudada.
+            let r = await dbReorderWaitlistRpc(ordered);
+            if (r === null) { Q.stats.rowWrites += changes.length; r = await dbReorderWaitlist(changes); }
+            else {
+                Q.stats.rpcBatches = (Q.stats.rpcBatches || 0) + 1;
+                // Inscrições de outro computador que esta tela ainda não tinha: o
+                // servidor as pôs no fim; busca o estado para mostrá-las.
+                if (r.arrived && r.arrived.some(id => !inQueue.has(id)) && isSessionCurrent(job.gen)) requestSync('sessions', { delay: 0 });
+            }
             // A ordem pedida já foi gravada (ou recusada): deixa de ser
             // "mudança local pendente" ANTES de qualquer reconciliação. Se a
             // marca continuasse, a leitura da reconciliação seria descartada
@@ -931,7 +1001,7 @@ async function handleDropOnCourt(court, evt) {
             state.bookings.push(entry);
             saveLocal();
             render();
-            const r = await dbUpdateSessionR(entry.id, { status: 'court', court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime }, null, { expect: { status: 'waitlist' }, critical: true, gen });
+            const r = await dbPromoteToCourtR(entry.id, { court: entry.court, registrationTime: entry.registrationTime, startTime: entry.startTime, endTime: entry.endTime }, { gen });
             if (!alive()) return;
             if (!r.ok) {
                 // Sem splice de volta (STB-111): estado confirmado + servidor.
@@ -964,42 +1034,51 @@ async function handleDropOnCourt(court, evt) {
                 // linha, então trocar as duas num upsert só sempre falhava.
                 // Em 3 passos: A sai da quadra (court_id nulo), B vai para a
                 // quadra de A, A vai para a quadra de B.
-                // LIMITAÇÃO (ETAPA 01b): 3 transações, não uma.
+                // Sem a RPC da 01b (caminho 01a.2): 3 transações, não uma.
                 // Cada passo exige que a linha AINDA esteja onde esta tela a viu.
                 // Todos os passos levam a geração da operação (opts.gen) e são
                 // revalidados aqui após cada espera (reauditoria C).
                 // LIMITE: um passo já enviado antes do logout pode deixar o
-                // servidor em estado intermediário (ex.: A sem quadra); a troca
-                // atômica é da ETAPA 01b.
-                const crit = (status, where) => ({ expect: { status, court: where }, critical: true, gen });
-                const r1 = await dbUpdateSessionR(bookingA.id, { court: null }, null, crit('court', courtFrom));
+                // servidor em estado intermediário (ex.: A sem quadra) — por isso
+                // a troca atômica abaixo, quando a RPC está ativa.
+                const swapMsgs = {
+                    op,
+                    rejectedMsg: "Não foi possível trocar as quadras — atualizando...",
+                    conflictMsg: "Uma das reservas mudou em outro computador — a troca não foi feita. Atualizando...",
+                    unknownMsg: "Sem confirmação do servidor na troca de quadras — conferindo..."
+                };
+                // ETAPA 01b: troca atômica (swap_courts) — uma transação, sem
+                // estado intermediário no servidor nem compensação.
+                const rs = await dbSwapCourtsR(bookingA.id, courtFrom, bookingB.id, court, { gen });
                 if (!alive()) return;
-                const r2 = r1.ok ? await dbUpdateSessionR(bookingB.id, { court: courtFrom }, null, crit('court', court)) : null;
-                if (!alive()) return;
-                const r3 = r2 && r2.ok ? await dbUpdateSessionR(bookingA.id, { court }, null, crit('court', null)) : null;
-                if (!alive()) return;
-                const ok = !!(r3 && r3.ok);
-                if (!ok && r1.ok) {
-                    // Falhou no meio: tenta devolver cada jogo à quadra de
-                    // origem, para A não ficar sem quadra no banco.
-                    if (r2 && r2.ok) {
-                        await dbUpdateSessionR(bookingB.id, { court }, null, crit('court', courtFrom));
+                if (rs !== null) {
+                    if (!rs.ok) { await settleWrite(rs, { ...swapMsgs, confirmedMsg: `Jogos trocados entre ${courtFrom} e ${court} (confirmado pelo servidor).` }); return; }
+                    okToast(rs, `Jogos trocados entre ${courtFrom} e ${court}`, "info");
+                } else {
+                    const crit = (status, where) => ({ expect: { status, court: where }, critical: true, gen });
+                    const r1 = await dbUpdateSessionR(bookingA.id, { court: null }, null, crit('court', courtFrom));
+                    if (!alive()) return;
+                    const r2 = r1.ok ? await dbUpdateSessionR(bookingB.id, { court: courtFrom }, null, crit('court', court)) : null;
+                    if (!alive()) return;
+                    const r3 = r2 && r2.ok ? await dbUpdateSessionR(bookingA.id, { court }, null, crit('court', null)) : null;
+                    if (!alive()) return;
+                    const ok = !!(r3 && r3.ok);
+                    if (!ok && r1.ok) {
+                        // Falhou no meio: tenta devolver cada jogo à quadra de
+                        // origem, para A não ficar sem quadra no banco.
+                        if (r2 && r2.ok) {
+                            await dbUpdateSessionR(bookingB.id, { court }, null, crit('court', courtFrom));
+                            if (!alive()) return;
+                        }
+                        await dbUpdateSessionR(bookingA.id, { court: courtFrom }, null, crit('court', null));
                         if (!alive()) return;
                     }
-                    await dbUpdateSessionR(bookingA.id, { court: courtFrom }, null, crit('court', null));
-                    if (!alive()) return;
+                    if (!ok) {
+                        await settleWrite(r3 || r2 || r1, swapMsgs);
+                        return;
+                    }
+                    okToast(r3, `Jogos trocados entre ${courtFrom} e ${court}`, "info");
                 }
-                if (!ok) {
-                    const failed = r3 || r2 || r1;
-                    await settleWrite(failed, {
-                        op,
-                        rejectedMsg: "Não foi possível trocar as quadras — atualizando...",
-                        conflictMsg: "Uma das reservas mudou em outro computador — a troca não foi feita. Atualizando...",
-                        unknownMsg: "Sem confirmação do servidor na troca de quadras — conferindo..."
-                    });
-                    return;
-                }
-                okToast(r3, `Jogos trocados entre ${courtFrom} e ${court}`, "info");
             } else {
                 render();
                 const r = await dbUpdateSessionR(bookingA.id, { court }, null, { expect: { status: 'court', court: courtFrom }, critical: true, gen });
@@ -1109,6 +1188,13 @@ async function revertHistoryEntry(historyId) {
         closeUndoModal();
         render();
         try {
+            // ETAPA 01b: volta para a frente da fila e renumera a fila na MESMA
+            // transação (revert_session). Sem a RPC: caminho da 01a.2.
+            const rr = await dbRevertSessionR(entry.id, 'waitlist', null, { registrationTime: waitEntry.registrationTime });
+            if (rr !== null) {
+                if (!rr.ok) await settleWrite(rr, { op, rejectedMsg: 'A reversão não foi gravada — mostrando o estado do servidor.', conflictMsg: 'Esta atividade foi alterada em outro computador — a reversão não foi feita.' });
+                return;
+            }
             const r = await dbUpdateSessionR(entry.id, { status: 'waitlist', registrationTime: waitEntry.registrationTime, startTime: null, queuePosition: 0 }, null, { expect: { status: 'history' }, critical: true });
             if (!r.ok) {
                 await settleWrite(r, { op, rejectedMsg: 'A reversão não foi gravada — mostrando o estado do servidor.', conflictMsg: 'Esta atividade foi alterada em outro computador — a reversão não foi feita.' });
@@ -1132,7 +1218,10 @@ async function revertHistoryEntry(historyId) {
             const { date, weekday, endTime, playDuration, waitDuration, encerradoPor, ...restoredBooking } = entry;
             state.bookings.push(restoredBooking);
             render();
-            const r = await dbUpdateSessionR(entry.id, { status: 'court', court: targetCourt }, null, { expect: { status: 'history' }, critical: true });
+            // ETAPA 01b: revert_session confere quadra livre e status 'history'
+            // numa transação; sem a RPC, o UPDATE condicional da 01a.2.
+            const rr = await dbRevertSessionR(entry.id, 'court', targetCourt, {}, { gen: opGen });
+            const r = rr !== null ? rr : await dbUpdateSessionR(entry.id, { status: 'court', court: targetCourt }, null, { expect: { status: 'history' }, critical: true });
             if (!r.ok) {
                 await settleWrite(r, {
                     ..._moveMsgs(targetCourt, restoredBooking, op),
