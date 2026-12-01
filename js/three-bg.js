@@ -13,10 +13,10 @@ function initTennis3D() {
     const trophyCount = state.settings.performanceMode ? 1 : 3;
     const ballMaterial = new THREE.MeshStandardMaterial({ color: 0xccff00, roughness: 0.8, metalness: 0.1 });
     const racketFrameMaterial = new THREE.MeshStandardMaterial({ color: 0x2d3436, metalness: 0.9, roughness: 0.2 });
-    const accentMaterial = new THREE.MeshStandardMaterial({ color: 0x6366f1, metalness: 0.8, roughness: 0.3, emissive: 0x6366f1, emissiveIntensity: 0.4 });
+    const accentMaterial = new THREE.MeshStandardMaterial({ color: 0xC85A32, metalness: 0.8, roughness: 0.3, emissive: 0xC85A32, emissiveIntensity: 0.4 });
     const gripMaterial = new THREE.MeshStandardMaterial({ color: 0x1e272e, roughness: 0.9 });
     const stringMaterial = new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, shininess: 100 });
-    const logoMaterial = new THREE.MeshBasicMaterial({ color: 0x6366f1, side: THREE.DoubleSide });
+    const logoMaterial = new THREE.MeshBasicMaterial({ color: 0xC85A32, side: THREE.DoubleSide });
     const trophyMaterial = new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 1.0, roughness: 0.1 });
 
     // Shared Geometries (Optimized)
@@ -37,7 +37,7 @@ function initTennis3D() {
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.8));
     const mainLight = new THREE.DirectionalLight(0xffffff, 1.2); mainLight.position.set(10, 20, 10); scene.add(mainLight);
-    const fillLight = new THREE.PointLight(0x6366f1, 0.5); fillLight.position.set(-15, -10, 5); scene.add(fillLight);
+    const fillLight = new THREE.PointLight(0xC85A32, 0.5); fillLight.position.set(-15, -10, 5); scene.add(fillLight);
     
     function createBall() {
         const group = new THREE.Group();
@@ -53,7 +53,7 @@ function initTennis3D() {
 
     function createRacket() {
         const group = new THREE.Group();
-        const racketColors = [0x6366f1, 0xef4444, 0x10b981, 0xf59e0b];
+        const racketColors = [0xC85A32, 0x2F6B57, 0xD9A441, 0xF2E8CF];
         const selectedColor = racketColors[Math.floor(Math.random() * racketColors.length)];
         const currentAccentMaterial = accentMaterial.clone(); currentAccentMaterial.color.setHex(selectedColor); currentAccentMaterial.emissive.setHex(selectedColor);
         const currentLogoMaterial = logoMaterial.clone(); currentLogoMaterial.color.setHex(selectedColor);

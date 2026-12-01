@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Autoteste de isolamento de rede (STB-124)</title>
+    <link rel="icon" href="data:,">
+    <script>
+        // ?guard=1 carrega a camada de página; sem ele, testa SÓ a camada do
+        // navegador (interceptação CDP + DNS desligado + proxy morto).
+        if (new URLSearchParams(location.search).get('guard') === '1') document.write('<script src="./guard.js"><\/script>');
+    </script>
+</head>
+<body>
+<pre id="out">rodando…</pre>
+<script>
+(async function () {
+    // Destinos FICTÍCIOS e não resolvíveis (.invalid, RFC 2606) e um IP de
+    // documentação (192.0.2.0/24, RFC 5737). Nunca o Supabase real.
+    const R = {};
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    const attempt = async (label, fn) => { try { R[label] = await fn(); } catch (e) { R[label] = { blocked: true, error: String(e && e.message || e).slice(0, 160) }; } };
+    await attempt('fetch-string', async () => { const r = await fetch('https://dominio-ficticio-stb124.invalid/a'); return { blocked: false, status: r.status }; });
+    await attempt('fetch-URL-ip', async () => { const r = await fetch(new URL('http://192.0.2.10/b')); return { blocked: false, status: r.status }; });
+    await attempt('fetch-Request', async () => { const r = await fetch(new Request('https://outro-ficticio-stb124.invalid/c')); return { blocked: false, status: r.status }; });
+    await attempt('fetch-desconhecido-pelo-guard-anterior', async () => { const r = await fetch('https://cdn.desconhecido-stb124.invalid/lib.js'); return { blocked: false, status: r.status }; });
+    await attempt('xhr', () => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', 'https://xhr-ficticio-stb124.invalid/'); x.onload = () => res({ blocked: false, status: x.status }); x.onerror = () => rej(new Error('xhr error')); x.send(); }));
+    await attempt('websocket-host', () => new Promise((res, rej) => { const ws = new WebSocket('wss://ws-ficticio-stb124.invalid/s'); ws.onopen = () => res({ blocked: false, opened: true }); ws.onerror = () => rej(new Error('ws error')); setTimeout(() => rej(new Error('ws timeout')), 4000); }));
+    await attempt('websocket-ip', () => new Promise((res, rej) => { const ws = new WebSocket('ws://192.0.2.11:80/s'); ws.onopen = () => res({ blocked: false, opened: true }); ws.onerror = () => rej(new Error('ws error')); setTimeout(() => rej(new Error('ws timeout')), 4000); }));
+    await attempt('img', () => new Promise((res, rej) => { const i = new Image(); i.onload = () => res({ blocked: false }); i.onerror = () => rej(new Error('img error')); i.src = 'https://img-ficticio-stb124.invalid/x.png'; }));
+    await attempt('script', () => new Promise((res, rej) => { const s = document.createElement('script'); s.onload = () => res({ blocked: false }); s.onerror = () => rej(new Error('script error')); s.src = 'https://js-ficticio-stb124.invalid/x.js'; document.head.appendChild(s); }));
+    await attempt('css', () => new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = () => res({ blocked: false }); l.onerror = () => rej(new Error('css error')); l.href = 'https://css-ficticio-stb124.invalid/x.css'; document.head.appendChild(l); }));
+    await attempt('redirect', async () => { const r = await fetch('/__stb124/redirect?to=' + encodeURIComponent('http://redirect-destino-stb124.invalid/segredo')); return { blocked: false, status: r.status }; });
+    await attempt('beacon', async () => ({ blocked: !navigator.sendBeacon('https://beacon-ficticio-stb124.invalid/', 'x'), queued: true }));
+    await attempt('local-autorizado', async () => { const r = await fetch('/__stb124/ping'); return { blocked: false, ok: r.ok, body: await r.text() }; });
+    await wait(300);
+    window.__selftest = { done: true, results: R, guard: !!window.__guardActive, guardLog: window.__netLog ? window.__netLog.blocked : null };
+    document.getElementById('out').textContent = JSON.stringify(window.__selftest, null, 2);
+})();
+</script>
+</body>
+</html>

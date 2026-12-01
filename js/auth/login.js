@@ -23,7 +23,11 @@ async function confirmPin() {
     const input = document.getElementById('pin-input').value;
     const role = selectedUserForLogin;
     const email = STAFF_EMAILS[role];
+    const gen = currentSessionGen();
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password: input });
+    // STB-119: o usuário voltou, escolheu outro perfil ou outra sessão começou
+    // enquanto a senha era conferida — esta continuação não vale mais.
+    if (!isSessionCurrent(gen) || selectedUserForLogin !== role || currentUser) return;
     if (!error) {
         loginAs(role);
     } else {
@@ -55,9 +59,37 @@ function backToUsers() {
     document.getElementById('user-list').classList.remove('hidden');
 }
 
-function loginAs(role) {
+// Perfil DESTA aba (sessionStorage: vale para a aba e sobrevive ao F5, mas não
+// é visto por outras abas). Antes só existia `rq_pro_user` no localStorage,
+// compartilhado: entrar como Público numa aba fazia o próximo F5 da aba do
+// Esportes abrir como Público (STB-115). `rq_pro_user` continua existindo como
+// padrão para abas NOVAS (ex.: a TV que reabre sozinha no perfil Público).
+// O token de autenticação do Supabase não muda de lugar.
+const TAB_PROFILE_KEY = 'rq_tab_user';
+function getTabProfile() {
+    try {
+        const v = sessionStorage.getItem(TAB_PROFILE_KEY);
+        return v && USER_ROLES[v] ? v : null;
+    } catch (e) { return null; }
+}
+function setTabProfile(role) {
+    try {
+        if (role) sessionStorage.setItem(TAB_PROFILE_KEY, role);
+        else sessionStorage.removeItem(TAB_PROFILE_KEY);
+    } catch (e) {}
+}
+
+// opts.restored: veio de restoreSession() (F5/reabertura) — não muda o padrão
+// do aparelho, senão o F5 da aba do Esportes passaria a abrir a TV como Esportes.
+function loginAs(role, opts = {}) {
+    // STB-119/122/123: uma sessão nova invalida tudo que ainda estiver em voo
+    // da anterior (cargas, canal, polling, timers, navegação pendente).
+    stopPublicPolling();
+    stopRealtimeSync();
+    const gen = bumpSessionGen();
     currentUser = role;
-    storage.set('rq_pro_user', role); // Persistir usuário logado
+    setTabProfile(role);
+    if (!opts.restored) storage.set('rq_pro_user', role); // padrão para abas novas deste aparelho
     const info = USER_ROLES[role];
 
     // Esconde tela de login
@@ -77,18 +109,30 @@ function loginAs(role) {
 
     // Navega para a view correta
     const defaultView = info.views[0];
-    setTimeout(() => switchView(defaultView), 50);
+    setTimeout(() => { if (isSessionCurrent(gen) && currentUser === role) switchView(defaultView); }, 50);
 
     // publico só vê as views públicas redigidas (sem nome de sócio), via
     // polling; diretora/esportes autenticam e recebem sync completo em tempo real.
     if (role === 'publico') {
+        // O aparelho pode ter cache de uma sessão de staff que expirou sem
+        // logout — o Público não deve ficar com ele (nem no DOM oculto).
+        clearStaffData();
+        clearSessionScopedState();
         startPublicPolling();
     } else {
         // Bloqueia a tela até os dados reais do servidor chegarem — antes disso,
         // `state` pode ser só o cache local (rq_pro_*) deste dispositivo, possivelmente
         // desatualizado se outra máquina mexeu nas reservas nesse meio-tempo.
         showSyncGate();
-        loadStateFromSupabase().then(() => { hideSyncGate(); startRealtimeSync(); });
+        // STB-119: a continuação só abre o Realtime se ESTA sessão ainda for a
+        // atual — antes, um logout durante a carga inicial deixava um canal
+        // autenticado vivo com currentUser = null.
+        loadStateFromSupabase().then((ok) => {
+            if (!isSessionCurrent(gen) || currentUser !== role) return;
+            hideSyncGate();
+            startRealtimeSync();
+            if (ok && role === 'esportes') recoverPendingOps();
+        });
     }
 }
 
@@ -110,16 +154,38 @@ function applyRoleToNav(role) {
     });
 }
 
+// Em aparelho compartilhado (TV, recepção), quem entrar como Público não deve
+// encontrar no localStorage nem no DOM oculto os sócios, o histórico e os
+// nomes da fila que o RLS esconde do anon. O próximo login de staff recarrega
+// tudo do Supabase.
+function clearStaffData() {
+    ['rq_pro_bookings', 'rq_pro_waitlist', 'rq_pro_withdrawals', 'rq_pro_history', 'rq_pro_members']
+        .forEach(k => storage.remove(k));
+    state.bookings = []; state.waitlist = []; state.withdrawals = []; state.history = []; state.members = {};
+    ['set-members', 'set-members-admin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    ['admin-grid', 'admin-waitlist', 'members-list-container', 'undo-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+}
+
 function logout(reason) {
     // reason: só passado quando a sessão caiu sozinha (ver onAuthStateChange em
     // persistence.js) — nesse caso o Supabase já se deu por signOut, chamar de
     // novo é só garantia.
-    if (supabaseClient && currentUser !== 'publico') supabaseClient.auth.signOut();
+    // 1º: invalida as continuações da sessão que está terminando (STB-119/122).
+    // Gravações já enviadas podem ainda ser aplicadas no servidor; só o efeito
+    // delas nesta tela deixa de existir.
+    bumpSessionGen();
+    if (supabaseClient && currentUser && currentUser !== 'publico') supabaseClient.auth.signOut();
     stopPublicPolling();
     stopRealtimeSync();
+    teardownAllSortables(); // nenhuma instância/listener de arraste sobrevive ao logout
+    resetWaitlistOrderQueue(); // reordenações enfileiradas e não iniciadas morrem aqui
+    clearSessionScopedState(); // retrato confirmado, travas, marcadores, mapas de sócios
+    hideSyncGate();
     currentUser = null;
     selectedUserForLogin = null;
     storage.remove('rq_pro_user'); // Remover persistência do usuário
+    setTabProfile(null);
+    clearStaffData();
     // Esconde todas as views
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     // Mostra tela de login
@@ -227,6 +293,9 @@ async function savePassword() {
         return;
     }
 
+    // Guardar o rótulo antes: closePasswordModal() zera pwdTargetUser e o
+    // toast lançava TypeError logo depois de a senha já ter sido trocada.
+    const label = USER_ROLES[pwdTargetUser].label;
     closePasswordModal();
-    showToast(`Senha do perfil ${USER_ROLES[pwdTargetUser].label} atualizada!`, 'success');
+    showToast(`Senha do perfil ${label} atualizada!`, 'success');
 }

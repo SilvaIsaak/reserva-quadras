@@ -123,11 +123,21 @@ function _doReleaseCourt(court, until) {
         encerradoPor: "admin" // G.1
     });
     state.bookings = state.bookings.filter(b => b.court !== court);
-    dbUpdateSession(booking.id, {
+    // Falha ao arquivar → volta ao estado confirmado (a quadra reaparece
+    // ocupada) em vez de ficar livre só nesta tela.
+    // Precondição: a reserva AINDA está nesta quadra. "Liberada" só depois da
+    // confirmação do servidor (STB-090/120).
+    dbUpdateSessionR(booking.id, {
         status: 'history', date: getTodayDate(), weekday: getWeekdayName(), endTime,
         playDuration: playDuration > 0 ? playDuration : 0, waitDuration: waitDuration > 0 ? waitDuration : 0,
         encerradoPor: 'admin'
-    });
+    }, null, { expect: { status: 'court', court }, critical: true }).then(r => r.ok ? okToast(r, `Quadra ${court} liberada!`, "success") : settleWrite(r, {
+        rejectedMsg: `O encerramento da ${court} não foi gravado — mostrando o estado do servidor.`,
+        conflictMsg: `A reserva da ${court} já tinha sido alterada em outro computador — nada foi encerrado.`,
+        unknownMsg: `Sem confirmação do servidor para o encerramento da ${court} — conferindo...`,
+        confirmedMsg: `Quadra ${court} liberada (confirmado pelo servidor).`,
+        notAppliedMsg: `O encerramento da ${court} não foi gravado (confirmado pelo servidor) — pode tentar de novo.`
+    }));
 
     // H.3: suporte a `until` em manuallyReleasedLessons
     if (booking.type === 'lesson') {
@@ -141,7 +151,6 @@ function _doReleaseCourt(court, until) {
     saveLocal();
     applyFixedSchedules();
     render();
-    showToast(`Quadra ${court} liberada!`, "success");
 
     // Tarefa A: Promoção automática da fila
     if (state.waitlist.length > 0) {
@@ -150,34 +159,34 @@ function _doReleaseCourt(court, until) {
             `${nextGroup.players[0]} está na fila. Mover para ${court}?`,
             "Mover",
             async () => {
-                const idx = state.waitlist.findIndex(w => w.id === nextGroup.id);
+                const idx = state.waitlist.findIndex(w => String(w.id) === String(nextGroup.id));
                 if (idx !== -1 && !state.bookings.some(b => b.court === court)) {
-                    const entry = state.waitlist.splice(idx, 1)[0];
-                    entry.court = court;
-                    entry.startTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    if (entry.activity === "Bate-bola") {
-                        const [h, m] = entry.startTime.split(':').map(Number);
-                        const end = new Date(); end.setHours(h + 1, m);
-                        entry.endTime = end.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    }
-                    entry.promotedFrom = 'waitlist'; // G.1
-                    state.bookings.push(entry);
-                    saveLocal();
-                    render();
-                    const ok = await dbUpdateSession(entry.id, { status: 'court', court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom });
-                    if (!ok) {
-                        // Outro dispositivo ocupou a quadra entre a liberação e a
-                        // confirmação da promoção (sessions_court_active_unique).
-                        state.bookings = state.bookings.filter(b => b !== entry);
-                        entry.court = null;
-                        state.waitlist.splice(idx, 0, entry);
+                    const op = beginOp([nextGroup.id, 'court:' + court]);
+                    if (!op) return;
+                    try {
+                        const entry = state.waitlist.splice(idx, 1)[0];
+                        entry.court = court;
+                        entry.startTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        if (entry.activity === "Bate-bola") {
+                            const [h, m] = entry.startTime.split(':').map(Number);
+                            const end = new Date(); end.setHours(h + 1, m);
+                            entry.endTime = end.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        }
+                        entry.promotedFrom = 'waitlist'; // G.1
+                        state.bookings.push(entry);
                         saveLocal();
-                        showToast(`A ${court} já foi ocupada por outro dispositivo — atualizando...`, "warning");
-                        await loadStateIncremental('sessions');
                         render();
-                        return;
-                    }
-                    showToast(`${entry.players[0]} movido para ${court}!`, "success");
+                        const r = await dbUpdateSessionR(entry.id, { status: 'court', court: entry.court, startTime: entry.startTime, endTime: entry.endTime, promotedFrom: entry.promotedFrom }, null, { expect: { status: 'waitlist' }, critical: true });
+                        if (!r.ok) {
+                            // Outro dispositivo ocupou a quadra entre a liberação e a
+                            // confirmação da promoção (sessions_court_active_unique),
+                            // ou o grupo saiu da fila. Sem splice de volta: estado
+                            // confirmado + servidor (STB-111); sem resposta: evidência.
+                            await settleWrite(r, _moveMsgs(court, entry, op));
+                            return;
+                        }
+                        okToast(r, `${entry.players[0]} movido para ${court}!`, "success");
+                    } finally { endOp(op); }
                 }
             }
         );
@@ -220,9 +229,15 @@ function applyFixedSchedules() {
 
     const lastDateForReset = storage.get('last_reset_date') || '';
     if (lastDateForReset !== todayDate) {
-        state.manuallyReleasedLessons = [];
+        // Descarta só as liberações de dias anteriores. `last_reset_date` é por
+        // aparelho, mas a lista é global (club_settings): zerar tudo apagava as
+        // liberações de hoje feitas em outro dispositivo do Esportes.
+        const kept = state.manuallyReleasedLessons.filter(m => m && m.date === todayDate);
         storage.set('last_reset_date', todayDate);
-        dbSaveSettings({ manuallyReleasedLessons: state.manuallyReleasedLessons });
+        if (kept.length !== state.manuallyReleasedLessons.length) {
+            state.manuallyReleasedLessons = kept;
+            dbSaveSettings({ manuallyReleasedLessons: state.manuallyReleasedLessons });
+        }
     }
 
     const now = getAccurateNow();
@@ -274,7 +289,7 @@ function applyFixedSchedules() {
 
             const currentPeriod = getActiveScheduleFor(courtName);
             const lessonBooking = {
-                id: Date.now() + Math.random(), court: courtName, type: "lesson",
+                id: newSessionId(), court: courtName, type: "lesson",
                 players: ["AULA"], startTime: currentPeriod ? currentPeriod.start : "00:00",
                 observation: "Agenda Fixa"
             };
@@ -282,9 +297,13 @@ function applyFixedSchedules() {
             // Outro dispositivo pode ter criado uma reserva manual para essa
             // quadra bem nesse instante — se o banco recusar (sessions_court_active_unique),
             // desfaz a aula automática local em vez de deixá-la "fantasma" só aqui.
-            dbInsertSession(lessonBooking, 'court').then(id => {
-                if (!id) { state.bookings = state.bookings.filter(b => b !== lessonBooking); saveLocal(); render(); }
-            });
+            // Recusa/sem resposta → estado confirmado + servidor (nunca remover
+            // por referência um objeto que uma recarga já pode ter trocado).
+            dbInsertSessionR(lessonBooking, 'court').then(r => { if (r.ok) return; if (!r.unknown) { reconcileSessions(); return; } settleWrite(r, {
+                unknownMsg: `Sem confirmação do servidor para a aula automática da ${courtName} — conferindo...`,
+                confirmedMsg: `Aula automática da ${courtName} confirmada pelo servidor.`,
+                expiredMsg: `A aula automática da ${courtName} não pôde ser confirmada — confira a quadra.`
+            }); });
         } else if (fixedStatus === "free" && existingBooking && existingBooking.type === "lesson") {
             if (existingBooking.observation !== "Agenda Fixa") continue;
             const endTime = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -306,7 +325,7 @@ function applyFixedSchedules() {
             dbUpdateSession(existingBooking.id, {
                 status: 'history', date: todayDate, weekday: weekdayName, endTime,
                 playDuration: playDuration > 0 ? playDuration : 0, waitDuration: 0, encerradoPor: 'automatico_22h'
-            });
+            }, null, { expect: { status: 'court', court: courtName }, critical: true });
         }
     }
     if (manualReleasesChanged) dbSaveSettings({ manuallyReleasedLessons: state.manuallyReleasedLessons });

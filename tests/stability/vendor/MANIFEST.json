@@ -1,0 +1,210 @@
+{
+  "_descricao": "Cópias locais das bibliotecas que o index.html carrega de CDN, usadas SÓ pelo harness de testes (STB-124). Baixadas uma vez em 2026-11-25; o runner confere estes hashes antes de rodar. O supabase-js nunca é baixado nem carregado no harness.",
+  "baixadoEm": "2026-11-25",
+  "files": [
+    {
+      "path": "tailwind-play.js",
+      "source": "https://cdn.tailwindcss.com",
+      "bytes": 407279,
+      "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+    },
+    {
+      "path": "css/fontawesome-all.min.css",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "bytes": 102025,
+      "sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf"
+    },
+    {
+      "path": "confetti.browser.min.js",
+      "source": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js",
+      "bytes": 7890,
+      "sha256": "9c2ae7a7ca8e46486a560dd8c7dd965204a4b9164301f1115402b69f2fa58901"
+    },
+    {
+      "path": "three.min.js",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "path": "gsap.min.js",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js",
+      "bytes": 71520,
+      "sha256": "efc85c7eb141819717cda0033484a84b1c890d13b02e355a2fec79d424b20e7a"
+    },
+    {
+      "path": "Sortable.min.js",
+      "source": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js",
+      "bytes": 44136,
+      "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474"
+    },
+    {
+      "path": "Sortable.js",
+      "source": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.js (fonte legível, só para auditoria do destroy/_onDrop)",
+      "bytes": 123984,
+      "sha256": "749b430be93427dc780cd9bf2c2860882ffbb41d14c952a86aa96f51f09063ae"
+    },
+    {
+      "path": "webfonts/fa-solid-900.woff2",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2",
+      "bytes": 150124,
+      "sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880"
+    },
+    {
+      "path": "webfonts/fa-regular-400.woff2",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2",
+      "bytes": 24948,
+      "sha256": "8e7e5ea1b15f62ab14dbd41768e8fbcd21cc859a4ea5da812457ee714299fb35"
+    },
+    {
+      "path": "webfonts/fa-brands-400.woff2",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2",
+      "bytes": 108020,
+      "sha256": "748332090c4b8e20f95d0ff59f0be20fa9c889359d3b36d4b886d73376054207"
+    },
+    {
+      "path": "fonts/ibm-plex-mono.css",
+      "source": "https://fonts.googleapis.com/css2 (URLs reescritas para __LOCAL_FONTS__; o runner troca pela origem local)",
+      "bytes": 6624,
+      "sha256": "c8990c5ffb2df83fbcb141968507249e5f002668eedb4b168c4110702873219e"
+    },
+    {
+      "path": "fonts/plus-jakarta-sans.css",
+      "source": "https://fonts.googleapis.com/css2 (URLs reescritas para __LOCAL_FONTS__; o runner troca pela origem local)",
+      "bytes": 9792,
+      "sha256": "977e8655885df6912b41a9ffb5115c519759548486f25faa6e612019cf8f270c"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwl1FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwl1FgtIU.woff2",
+      "bytes": 7184,
+      "sha256": "31fbbf2279dd1bdfb9176a5d61dd85d77206ccba92a43ea5665210ee4ef9b6fa"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwl5FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwl5FgtIU.woff2",
+      "bytes": 13312,
+      "sha256": "237662073d9f489603070aa6f3599799a08ac62830c9df52809f1a2767252fc5"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwl9FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwl9FgtIU.woff2",
+      "bytes": 6068,
+      "sha256": "0f19d4b974e7440953e1c692e2bfca8599623dcc01d7b3a69661e16af70d6255"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwlBFgg.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwlBFgg.woff2",
+      "bytes": 14884,
+      "sha256": "6409ea2f83985da94a62b576ba4faa8753e3a512e79a6d072acddb8e425e5ba5"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwlRFgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwlRFgtIU.woff2",
+      "bytes": 8620,
+      "sha256": "c1aafc728443dce7efe29bb41ff99ffdf0fa126a28fd11ebad83c771a2260c97"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3pQPwupkp-8tFQ.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3pQPwupkp-8tFQ.woff2",
+      "bytes": 5344,
+      "sha256": "3bb2699f8e68c4447175b535bde64ebf815916f117bf5511fe0b1a5dd28ee7b3"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl1FgtIU.woff2",
+      "bytes": 6972,
+      "sha256": "3febe5c7f22e4b07b4552738673c3dbe8bced2dc5f48b866edf7ccd9552d109a"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "bytes": 13400,
+      "sha256": "18f641271b1393a07e1cc09e3528b1abcf4eb7294b454c8a3561d1455abb12c6"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl9FgtIU.woff2",
+      "bytes": 6012,
+      "sha256": "c634bd5a48b1b2891f1ceab494f4322229ca28a36ff2e49e75e88f0defb902be"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlRFgtIU.woff2",
+      "bytes": 8456,
+      "sha256": "ef2d8c602770429638da4674c489da3375542ec5c9b856d0623060025831b59c"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwupkp-8tFQ.woff2",
+      "bytes": 5348,
+      "sha256": "a0e4fc6b0fbad87effb4dcf57955b5b5112ab7c7c07c3722d47cb50b4f8f32ef"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl1FgtIU.woff2",
+      "bytes": 7692,
+      "sha256": "83109cdd4f8665b475dfc11d61bd44da328bf7e6eab3d3953d39c49b1b9f6015"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "bytes": 14320,
+      "sha256": "9203938fd230cf46d99e63f962b78fcdbe42dddf0937b64c69cb2c693916dc10"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwl9FgtIU.woff2",
+      "bytes": 6984,
+      "sha256": "858d2e209a29fc620bf146a897a76d48bb16ba77804da03029fc21ad0d385912"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "bytes": 15588,
+      "sha256": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlRFgtIU.woff2",
+      "bytes": 9380,
+      "sha256": "8789b11d9afc3f686c023ed7ff411f7f3bc838be0b0933685cfb278313cf7e78"
+    },
+    {
+      "path": "fonts/s_ibmplexmono_v23_-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2",
+      "source": "https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3vAOwupkp-8tFQ.woff2",
+      "bytes": 6100,
+      "sha256": "5cd1570b419f46b36069f21c1bab17f4db08c25f174dcf3f0f15e9b82e4f2488"
+    },
+    {
+      "path": "fonts/s_plusjakartasans_v12_LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2",
+      "bytes": 27348,
+      "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    },
+    {
+      "path": "fonts/s_plusjakartasans_v12_LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko40yyygA.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko40yyygA.woff2",
+      "bytes": 21728,
+      "sha256": "38e3b8fd8045048eb311d90170a4429ed2c8f405852dc3d91b5af8452758703f"
+    },
+    {
+      "path": "fonts/s_plusjakartasans_v12_LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko50yyygA.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko50yyygA.woff2",
+      "bytes": 8352,
+      "sha256": "b275d1258601dda240fc6a1d4a6cad56e691d898f5cdf1b0e4fd6ca0022d8e40"
+    },
+    {
+      "path": "fonts/s_plusjakartasans_v12_LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko70yyygA.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko70yyygA.woff2",
+      "bytes": 1716,
+      "sha256": "c46a510ab43925a55ecfe6c2d5fad0ce1902cd48ab276621d41f7afa42e4daee"
+    }
+  ]
+}
