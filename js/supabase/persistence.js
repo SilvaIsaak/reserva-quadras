@@ -1264,9 +1264,9 @@ async function dbDeleteAllSessions() {
 // ETAPA 01b — MOVIMENTAÇÕES TRANSACIONAIS (RPCs de
 // supabase/migrations/2026-12-01-etapa01b-rpcs-transacionais.sql)
 //
-// ATIVAÇÃO: `RPC01B_ENABLED` fica DESLIGADA até a migração ser aplicada e
-// conferida no banco de produção (ver docs/stability/sprint-00/etapa-01b).
-// Desligada, o app usa exatamente o caminho da 01a.2. Ligada, cada operação
+// ATIVAÇÃO: `RPC01B_ENABLED` LIGADA só depois de as migrações estarem
+// aplicadas e conferidas em produção (docs/stability/sprint-00/etapa-01b/
+// IMPLANTACAO-E-ROLLBACK.md). Desligada, o app usa exatamente o caminho da 01a.2. Ligada, cada operação
 // vira UMA chamada/UMA transação; se o banco responder que a função não
 // existe (PGRST202 do PostgREST, 42883 do Postgres), NADA foi gravado e o app
 // volta ao caminho anterior até recarregar a página.
@@ -1280,7 +1280,7 @@ async function dbDeleteAllSessions() {
 // não chegou, aplica agora (o mesmo efeito que a original teria); se o
 // estado mudou, devolve conflito e nada é gravado.
 // ============================================================
-let RPC01B_ENABLED = false;
+let RPC01B_ENABLED = true;
 let _rpc01b = 'unknown'; // 'unknown' | 'on' | 'off' (função ausente no banco)
 const _rpc01bStats = { calls: 0, fallbacks: 0 };
 function rpc01bActive() { return RPC01B_ENABLED && _rpc01b !== 'off'; }
