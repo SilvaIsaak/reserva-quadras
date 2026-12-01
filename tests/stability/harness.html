@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harness de estabilidade</title>
+    <link rel="icon" href="data:,">
+    <!-- 1º: barreira de rede; 2º: Supabase simulado. O supabase-js real nunca é carregado aqui. -->
+    <script src="./guard.js"></script>
+    <script src="./mock-supabase.js"></script>
+</head>
+<body>
+    <div id="harness-boot" style="font:14px monospace;padding:16px">Carregando app no harness…</div>
+    <script src="./loader.js"></script>
+</body>
+</html>

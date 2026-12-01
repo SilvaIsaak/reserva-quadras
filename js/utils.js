@@ -1,4 +1,22 @@
 // Helpers genéricos: modais, toasts, datas/horário, sincronização de horário via internet
+
+// Paleta Clay Court para gráficos gerados em JS (barras, legendas). Mesmas
+// cores-base de css/styles.css (--cc-*); a ordem prioriza terracota e verde.
+const CC_CHART_COLORS = ['#C85A32', '#3F8F72', '#D9A441', '#5B7FA0', '#9C4A6B', '#8FBFA8'];
+const CC_COLOR = { terracota: '#C85A32', verde: '#3F8F72', ochre: '#D9A441', slate: '#5B7FA0', plum: '#9C4A6B', sage: '#8FBFA8' };
+
+// Atividade de um registro do histórico, pela MESMA regra usada ao encerrar
+// uma sessão (closeAllActivities/archiveBookingToHistory/_doReleaseCourt/
+// agenda fixa): aula vira "AULA" e
+// atividade vazia vira "OUTRO". O encerramento só grava essa forma no estado
+// local — no banco a sessão mantém a activity original (null nas aulas da
+// agenda fixa, "LESSON" nas aulas manuais). Sem normalizar na leitura, esses
+// registros apareciam como "null" na distribuição do Início, não contavam
+// como aula e caíam em "Outro" na análise do período.
+function historyActivity(h) {
+    if (!h) return 'OUTRO';
+    return h.type === 'lesson' ? 'AULA' : String(h.activity || 'OUTRO');
+}
 // --- Helper: abrir/fechar modais com display:flex garantido ---
 function showModal(id) {
     const el = document.getElementById(id);
@@ -43,21 +61,6 @@ function escapeJsAttr(str) {
 
 // --- Safe LocalStorage Wrapper ---
 
-
-// Mobile Menu Toggle
-function toggleMobileMenu() {
-    const menu = document.getElementById('mobile-menu');
-    if (!menu) return;
-    const isHidden = menu.classList.contains('hidden');
-    
-    if (isHidden) {
-        menu.classList.remove('hidden');
-        setTimeout(() => menu.classList.add('open'), 10);
-    } else {
-        menu.classList.remove('open');
-        setTimeout(() => menu.classList.add('hidden'), 400);
-    }
-}
 
 // Funções auxiliares para datas dinâmicas
 function getTodayDate() {
@@ -178,12 +181,6 @@ function getPeriodoStr(timeStr) {
     if (mins >= PERIODS.evening.startHour * 60 + PERIODS.evening.startMinute && mins <= PERIODS.evening.endHour * 60 + PERIODS.evening.endMinute) return 'Noite';
     return '--';
 }
-
-/** G.3: Novos KPIs no Dashboard Home (versão única) */
-
-/** G.1: releaseCourt aprimorado — encerradoPor e applyFixedSchedules já integrados na versão final abaixo */
-
-/** G.2: exportDashboardData com novas colunas */
 
 function showToastWithAction(msg, actionLabel, onAction) {
     const container = document.getElementById('toast-container');

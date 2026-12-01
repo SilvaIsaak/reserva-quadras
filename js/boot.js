@@ -47,20 +47,42 @@ window.addEventListener('keydown', (e) => {
             }
         }
     }
-    if (e.key === 'Escape') { closeBookingModal(); closeAdminModal(); closeEditModal(); closeMemberModal(); closeMoveModal(); }
+    if (e.key === 'Escape') {
+        closeBookingModal(); closeAdminModal(); closeEditModal(); closeMemberModal(); closeMoveModal();
+        // Antes Esc não fechava estes quatro. Só fecha o que está aberto (os
+        // closers zeram estado de edição e animam o painel).
+        const isOpen = (id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
+        if (isOpen('waitlist-edit-modal')) closeWaitlistEditModal();
+        if (isOpen('undo-modal')) closeUndoModal();
+        if (isOpen('release-lesson-modal')) closeReleaseLessonModal();
+        if (isOpen('password-modal')) closePasswordModal();
+    }
 });
 
+// Outras abas do MESMO navegador gravam o cache local (rq_pro_*). Antes, este
+// listener substituía o estado INTEIRO desta aba pelo cache a cada gravação de
+// outra aba — e abrir o perfil Público em outra aba (que apaga o cache de
+// staff) zerava a fila, as quadras e o histórico do Admin aberto aqui
+// (STB-108, reproduzido). Os dados operacionais de cada aba vêm do servidor
+// (tempo real/polling), nunca de outra aba. Só a preferência visual do
+// aparelho (tema e modo desempenho) é compartilhada entre abas.
 window.addEventListener('storage', (e) => {
-    if (e.key && e.key.startsWith('rq_pro_')) {
-        state.courts = storage.get('rq_pro_courts') || state.courts;
-        state.bookings = storage.get('rq_pro_bookings') || [];
-        state.waitlist = storage.get('rq_pro_waitlist') || [];
-        state.withdrawals = storage.get('rq_pro_withdrawals') || [];
-        state.history = Array.isArray(storage.get('rq_pro_history')) ? storage.get('rq_pro_history') : [];
-        state.members = storage.get('rq_pro_members') || state.members;
-        state.settings = storage.get('rq_pro_settings') || state.settings;
-        state.manuallyReleasedLessons = storage.get('rq_pro_manually_released') || [];
-        applyTheme(); render();
+    if (e.key !== 'rq_pro_settings' || !e.newValue) return;
+    let incoming = null;
+    try { incoming = JSON.parse(e.newValue); } catch (_) { return; }
+    if (!incoming || typeof incoming !== 'object') return;
+    let changed = false;
+    if (incoming.theme && incoming.theme !== state.settings.theme) { state.settings.theme = incoming.theme; changed = true; }
+    if (typeof incoming.performanceMode === 'boolean' && incoming.performanceMode !== state.settings.performanceMode) {
+        state.settings.performanceMode = incoming.performanceMode; changed = true;
     }
+    if (changed) { applyTheme(); render(); }
+});
+
+// Voltou a internet: o tempo real pode ter perdido eventos no intervalo —
+// reconcilia tudo que ele cobre (staff) ou recarrega o painel (Público).
+window.addEventListener('online', () => {
+    if (currentUser === 'publico') loadPublicState();
+    else if (currentUser) requestSync(['courts', 'sessions', 'members', 'settings'], { delay: 500 });
 });
 

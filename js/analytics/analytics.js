@@ -7,10 +7,14 @@ function exportFullSystemData() {
     showToast("Backup do sistema concluído!", "success");
 }
 
+// startHour/startMinute são os rótulos exibidos ("12:31-18:30"). Para somar
+// minutos ocupados usa-se o intervalo semiaberto [fromMin, toMin), contíguo
+// entre os períodos — com os rótulos a tarde tinha 359 min efetivos (não 360)
+// e um jogo das 12:00 às 13:00 contava 59 min.
 const PERIODS = {
-    morning: { name: "Manhã", startHour: 6, startMinute: 30, endHour: 12, endMinute: 30, totalMinutes: 360 },
-    afternoon: { name: "Tarde", startHour: 12, startMinute: 31, endHour: 18, endMinute: 30, totalMinutes: 360 },
-    evening: { name: "Noite", startHour: 18, startMinute: 31, endHour: 22, endMinute: 0, totalMinutes: 210 }
+    morning: { name: "Manhã", startHour: 6, startMinute: 30, endHour: 12, endMinute: 30, totalMinutes: 360, fromMin: 390, toMin: 750 },
+    afternoon: { name: "Tarde", startHour: 12, startMinute: 31, endHour: 18, endMinute: 30, totalMinutes: 360, fromMin: 750, toMin: 1110 },
+    evening: { name: "Noite", startHour: 18, startMinute: 31, endHour: 22, endMinute: 0, totalMinutes: 210, fromMin: 1110, toMin: 1320 }
 };
 
 // Status que representam indisponibilidade da quadra, não uso por sócios.
@@ -39,12 +43,6 @@ function calculateRollingOccupancyAnalytics() {
     return calculateOccupancyAnalytics(startDate, endDate);
 }
 
-function calculateOverlapMinutes(start1, end1, start2, end2) {
-    const overlapStart = Math.max(start1, start2);
-    const overlapEnd = Math.min(end1, end2);
-    return overlapStart < overlapEnd ? Math.round((overlapEnd - overlapStart) / 60000) : 0;
-}
-
 function timeToMinutes(timeStr) {
     if (!timeStr) return 0;
     const [h, m] = timeStr.split(':').map(Number);
@@ -62,7 +60,10 @@ function localDateStamp() {
 // aspas ou quebra de linha — sem isso, uma observação como "atrasado; trocou
 // de quadra" desalinha todas as colunas à direita só naquela linha do CSV.
 function csvField(v, sep) {
-    const s = String(v ?? '');
+    let s = String(v ?? '');
+    // Texto que começa com = + - @ (ou tab/CR) vira fórmula no Excel/Sheets
+    // (injeção de CSV). Números, inclusive negativos, ficam como estão.
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
     if (s.includes(sep) || s.includes('"') || s.includes('\n') || s.includes('\r')) {
         return '"' + s.replace(/"/g, '""') + '"';
     }
@@ -131,10 +132,13 @@ function calculateOccupancyAnalytics(startDate, endDate) {
         if (!h.court || !courtData[h.court]) return;
         
         const court = h.court;
-        const activity = h.activity || 'Outro';
+        const activity = historyActivity(h);
         const startMin = timeToMinutes(h.startTime);
-        const endMin = timeToMinutes(h.endTime) || startMin + 60;
-        
+        let endMin = h.endTime ? timeToMinutes(h.endTime) : startMin + 60;
+        // Sessão que cruzou a meia-noite (ex.: 23:30 → 00:15): antes ficava
+        // com duração negativa e era descartada.
+        if (endMin < startMin) endMin += 1440;
+
         if (startMin === 0 && endMin === 0) return;
         
         const totalMinutes = endMin - startMin;
@@ -159,8 +163,8 @@ function calculateOccupancyAnalytics(startDate, endDate) {
             
             Object.keys(PERIODS).forEach(period => {
                 const p = PERIODS[period];
-                const pStart = p.startHour * 60 + p.startMinute;
-                const pEnd = p.endHour * 60 + p.endMinute;
+                const pStart = p.fromMin;
+                const pEnd = p.toMin;
                 
                 const overlapStart = Math.max(startMin, pStart);
                 const overlapEnd = Math.min(endMin, pEnd);
@@ -208,13 +212,19 @@ function calculateOccupancyAnalytics(startDate, endDate) {
         averageByPeriod[period] = courtsArray.length > 0 ? sum / courtsArray.length : 0;
     });
     
-    const overallAverage = courtsArray.length > 0
-        ? (averageByPeriod.morning + averageByPeriod.afternoon + averageByPeriod.evening) / 3
-        : 0;
-    
+    // Taxa média ponderada: minutos ocupados dentro dos períodos / minutos
+    // disponíveis. Antes era a média simples dos 3 períodos, que têm durações
+    // diferentes (360/360/210) — noite 100% cheia e resto vazio dava 33,3% em
+    // vez de 22,6%. Aulas e Outras usam o mesmo numerador, então somam a média.
     const totalAvailableMinutes = state.courts.length * (PERIODS.morning.totalMinutes + PERIODS.afternoon.totalMinutes + PERIODS.evening.totalMinutes) * daysInRange;
-    const lessonsRate = totalAvailableMinutes > 0 ? Math.min((activityData.lessons.totalMinutes / totalAvailableMinutes) * 100, 100) : 0;
-    const otherRate = totalAvailableMinutes > 0 ? Math.min((activityData.other.totalMinutes / totalAvailableMinutes) * 100, 100) : 0;
+    const sumPeriods = (key) => courtsArray.reduce((sum, c) =>
+        sum + Object.keys(PERIODS).reduce((s, p) => s + c[key][p].occupiedMinutes, 0), 0);
+    const inPeriodMinutes = sumPeriods('periods');
+    const inPeriodLessonMinutes = sumPeriods('lessonPeriods');
+    const rateOf = (min) => totalAvailableMinutes > 0 ? Math.min((min / totalAvailableMinutes) * 100, 100) : 0;
+    const overallAverage = rateOf(inPeriodMinutes);
+    const lessonsRate = rateOf(inPeriodLessonMinutes);
+    const otherRate = rateOf(inPeriodMinutes - inPeriodLessonMinutes);
     
     return {
         dateRange: { start: startDate, end: endDate },
@@ -282,32 +292,6 @@ function exportOccupancyByCourt() {
     showToast("Dados de ocupação por quadra exportados!", "success");
 }
 
-function exportOccupancyHourly() {
-    const { startDate, endDate } = buildDateRange(30);
-    const analytics = calculateOccupancyAnalytics(startDate, endDate);
-    
-    if (analytics.courts.length === 0) return showToast("Nenhum dado de ocupação para exportar!", "warning");
-    
-    const sep = ";";
-    const headers = ["Quadra", ...Array.from({ length: 24 }, (_, i) => `${i.toString().padStart(2, "0")}h`)];
-    
-    const rows = analytics.courts.map(court => [
-        court.courtName,
-        ...Array.from({ length: 24 }, (_, hour) => analytics.hourlyUsage[hour]?.[court.courtName] || 0)
-    ]);
-    
-    const csvContent = [headers, ...rows].map(e => e.map(v => csvField(v, sep)).join(sep)).join("\n");
-    const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `uso_por_hora_${localDateStamp()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast("Dados de uso por hora exportados!", "success");
-}
-
 function exportOccupancySummary() {
     const { startDate, endDate } = buildDateRange(30);
     const analytics = calculateOccupancyAnalytics(startDate, endDate);
@@ -357,152 +341,110 @@ function exportOccupancySummary() {
     showToast("Resumo de ocupação exportado!", "success");
 }
 
-function exportOccupancyByActivity() {
-    const { startDate, endDate } = buildDateRange(30);
-    const analytics = calculateOccupancyAnalytics(startDate, endDate);
-    
-    if (analytics.courts.length === 0) return showToast("Nenhum dado de ocupação para exportar!", "warning");
-    
-    const sep = ";";
-    const headers = [
-        "Tipo de Atividade", 
-        "Total de Horas", 
-        "Total de Minutos",
-        "Número de Sessões",
-        "Percentual do Total (%)"
-    ];
-    
-    const totalMinutes = analytics.overall.totalPlayMinutes;
-    const rows = Object.entries(analytics.activityData.byType)
-        .sort((a, b) => b[1].totalMinutes - a[1].totalMinutes)
-        .map(([activity, data]) => [
-            activity,
-            formatHours(data.totalMinutes),
-            data.totalMinutes,
-            data.count,
-            totalMinutes > 0 ? ((data.totalMinutes / totalMinutes) * 100).toFixed(2) : "0.00"
-        ]);
-    
-    const csvContent = [headers, ...rows].map(e => e.map(v => csvField(v, sep)).join(sep)).join("\n");
-    const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `ocupacao_por_atividade_${localDateStamp()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast("Dados de ocupação por atividade exportados!", "success");
+// Confere a forma do backup antes de apagar qualquer coisa na nuvem.
+// Devolve uma mensagem de erro ou null.
+function validateBackup(data) {
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) return "o arquivo não é um backup do sistema";
+    const known = ['courts', 'bookings', 'waitlist', 'history', 'withdrawals', 'members', 'settings'];
+    if (!known.some(k => k in data)) return "nenhum dado do sistema encontrado no arquivo";
+    for (const k of ['courts', 'bookings', 'waitlist', 'history', 'withdrawals']) {
+        if (k in data && !Array.isArray(data[k])) return `"${k}" deveria ser uma lista`;
+    }
+    if ('courts' in data && (data.courts.length === 0 || data.courts.some(c => typeof c !== 'string' || !c.trim()))) return "lista de quadras inválida";
+    for (const k of ['bookings', 'waitlist', 'history', 'withdrawals']) {
+        if (k in data && data[k].some(s => typeof s !== 'object' || s === null || !Array.isArray(s.players))) return `registro inválido em "${k}"`;
+    }
+    if ('members' in data && (typeof data.members !== 'object' || data.members === null || Array.isArray(data.members))) return "base de sócios inválida";
+    return null;
 }
-
-// exportOccupancyComplete: versão aprimorada G.4 declarada abaixo.
 
 function importFullSystemData(input) {
     const file = input.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
+        input.value = ''; // permite escolher o mesmo arquivo de novo
+        let importedState;
         try {
-            const importedState = JSON.parse(e.target.result);
-            if (confirm("Isso irá substituir TODOS os dados atuais. Deseja continuar?")) {
-                state = { ...state, ...importedState };
-                saveLocal();
-                dbImportFullSystemData(importedState).then(loadStateFromSupabase);
-                render();
-                showToast("Dados restaurados com sucesso!", "success");
-            }
-        } catch (err) { showToast("Erro ao importar arquivo!", "error"); }
+            importedState = JSON.parse(e.target.result);
+        } catch (err) { showToast("Erro ao importar arquivo: JSON inválido.", "error"); return; }
+        const invalid = validateBackup(importedState);
+        if (invalid) { showToast(`Backup recusado: ${invalid}.`, "error"); return; }
+        if (!confirm("Isso irá substituir TODOS os dados atuais, na nuvem e em todos os dispositivos. Deseja continuar?")) return;
+
+        showToast("Restaurando backup...", "info");
+        const ok = await dbImportFullSystemData(importedState);
+        // Em qualquer caso, o estado vem do banco (o que de fato foi gravado).
+        await loadStateFromSupabase();
+        render();
+        if (ok) showToast("Dados restaurados com sucesso!", "success");
+        else showToast("A restauração falhou no meio. Confira os dados e tente de novo com o mesmo arquivo.", "error");
     };
     reader.readAsText(file);
-}
-
-function updateNavbarStatus() {
-    const container = document.getElementById('navbar-court-status');
-    if(!container) return;
-    container.innerHTML = state.courts.map(c => {
-        const b = state.bookings.find(book => book.court === c);
-        let color = "bg-emerald-500";
-        if(b) {
-            if(b.type === 'rain') color = "bg-blue-500";
-            else if(b.type === 'blocked') color = "bg-red-500";
-            else if(b.type === 'lesson' || b.type === 'tournament') color = "bg-amber-500";
-            else color = "bg-indigo-500";
-        }
-        return `<div title="${c}" class="w-2.5 h-2.5 rounded-full ${color} shadow-lg"></div>`;
-    }).join('');
 }
 
 function renderPublic() {
     const grid = document.getElementById('public-grid');
     if(!grid) return;
-    grid.innerHTML = state.courts.map(c => {
+    // Mesmos estados, textos e dados de antes; só a composição do cartão mudou
+    // (cabeçalho com selo de estado, linhas com ícone e rodapé de horários).
+    const row = (icon, html) => `<div class="pub-court-card__row"><i class="${icon}" aria-hidden="true"></i><div class="min-w-0">${html}</div></div>`;
+    grid.innerHTML = state.courts.map(c => renderItemSafely('Público · quadra', c, () => {
         const b = state.bookings.find(book => book.court === c);
-        let bgClass = "bg-white/5", statusLabel = "LIVRE", players = "Pronta para uso", statusColor = "bg-emerald-500/10 text-emerald-400";
-        
+        let stateClass = "is-free", statusLabel = "LIVRE", rows = row('fas fa-circle-check', `<p class="pub-court-card__message">Pronta para uso</p>`);
+
         if(b) {
-            if(b.type === 'blocked') { bgClass = "status-blocked"; statusLabel = "BLOQUEADA"; players = "MANUTENÇÃO"; statusColor = "bg-white/20 text-white"; }
-            else if(b.type === 'lesson') { bgClass = "status-lesson"; statusLabel = "AULA"; players = "QUADRA EM AULA"; statusColor = "bg-white/20 text-white"; }
-            else if(b.type === 'rain') { bgClass = "status-rain"; statusLabel = "CHUVA"; players = "QUADRA MOLHADA"; statusColor = "bg-white/20 text-white"; }
-            else if(b.type === 'tournament') { bgClass = "status-tournament"; statusLabel = "TORNEIO"; players = "COMPETIÇÃO ATIVA"; statusColor = "bg-white/20 text-white"; }
-            else { bgClass = "bg-indigo-500/10"; statusLabel = "OCUPADA"; players = b.players.map(p => `<div class="truncate border-b border-white/5 pb-1 last:border-0">${escapeHtml(p)}</div>`).join(''); statusColor = "bg-indigo-500/20 text-indigo-300"; }
+            if(b.type === 'blocked') { stateClass = "is-blocked"; statusLabel = "BLOQUEADA"; rows = row('fas fa-wrench', `<p class="pub-court-card__message">MANUTENÇÃO</p>`); }
+            else if(b.type === 'lesson') { stateClass = "is-lesson"; statusLabel = "AULA"; rows = row('fas fa-graduation-cap', `<p class="pub-court-card__message">QUADRA EM AULA</p>`); }
+            else if(b.type === 'rain') { stateClass = "is-rain"; statusLabel = "CHUVA"; rows = row('fas fa-cloud-rain', `<p class="pub-court-card__message">QUADRA MOLHADA</p>`); }
+            else if(b.type === 'tournament') { stateClass = "is-tournament"; statusLabel = "TORNEIO"; rows = row('fas fa-trophy', `<p class="pub-court-card__message">COMPETIÇÃO ATIVA</p>`); }
+            else {
+                stateClass = "is-busy"; statusLabel = "OCUPADA";
+                rows = row('fas fa-table-tennis-paddle-ball', `<p class="pub-court-card__activity">${escapeHtml(b.activity)}</p>`)
+                     + row('fas fa-user-group', `<div class="pub-court-card__players">${b.players.map(p => `<div class="truncate">${escapeHtml(p)}</div>`).join('')}</div>`);
+            }
         }
-        
+
         return `
-            <div class="glass-card p-6 rounded-2xl flex flex-col justify-between relative overflow-hidden ${b ? 'border-indigo-500/20' : 'border-white/5'} ${bgClass} shadow-lg">
-                <div class="flex justify-between items-center mb-4">
-                    <h4 class="text-xl font-bold text-white">${escapeHtml(c)}</h4>
-                    <span class="px-3 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase ${statusColor}">${statusLabel}</span>
+            <article class="pub-court-card ${stateClass}" aria-label="${escapeHtml(c)}: ${statusLabel}">
+                <header class="pub-court-card__head">
+                    <h4 class="pub-court-card__name">${escapeHtml(c)}</h4>
+                    <span class="pub-court-card__status">${statusLabel}</span>
+                </header>
+
+                <div class="pub-court-card__body">
+                    ${rows}
+                    ${b && b.observation ? `<p class="pub-court-card__obs">${escapeHtml(b.observation)}</p>` : ''}
                 </div>
-                
-                <div class="flex-1 flex flex-col justify-center my-4 overflow-hidden">
-                    <div class="mb-4">
-                        <span class="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-[10px] font-bold text-gray-300 uppercase tracking-widest inline-flex items-center">
-                            <i class="fas fa-play-circle mr-2 text-indigo-400"></i>
-                            ${b && !b.type ? escapeHtml(b.activity) : 'Status'}
-                        </span>
-                    </div>
-                    <div class="text-lg font-bold text-white leading-tight space-y-1">${players}</div>
-                </div>
-                
-                <div class="mt-auto">
-                    ${b && !b.type ? `
-                        <div class="flex justify-between items-center border-t border-white/10 pt-4 mt-2">
-                            <div class="flex flex-col">
-                                <p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-0.5">Início</p>
-                                <p class="text-2xl font-bold text-emerald-400 tracking-tight">${b.startTime || '--:--'}</p>
-                            </div>
-                            ${b.endTime ? `
-                                <div class="text-right">
-                                    <p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-0.5">Previsão</p>
-                                    <p class="text-base font-bold text-purple-400 opacity-90">${b.endTime}</p>
-                                </div>
-                            ` : ''}
-                        </div>
-                    ` : ''}
-                    ${b && b.observation ? `<p class="text-xs font-medium text-gray-300 border-l-2 border-indigo-400 pl-3 py-1 bg-white/5 rounded-r-lg italic mt-3">${escapeHtml(b.observation)}</p>` : ''}
-                    ${!b ? '<div class="h-1 bg-emerald-500/10 rounded-full overflow-hidden mt-4"><div class="w-full h-full bg-emerald-400/50"></div></div>' : ''}
-                </div>
-            </div>`;
-    }).join('');
-    
+
+                ${b && !b.type ? `
+                    <footer class="pub-court-card__times">
+                        <i class="far fa-clock" aria-hidden="true"></i>
+                        <span><span class="t-label">Início:</span> <span class="t-value">${escapeHtml(b.startTime || '--:--')}</span></span>
+                        ${b.endTime ? `
+                            <span class="t-sep" aria-hidden="true">•</span>
+                            <span><span class="t-label">Previsão:</span> <span class="t-value t-value--forecast">${escapeHtml(b.endTime)}</span></span>
+                        ` : ''}
+                    </footer>
+                ` : ''}
+            </article>`;
+    }, `<article class="pub-court-card is-blocked"><header class="pub-court-card__head"><h4 class="pub-court-card__name">${escapeHtml(c)}</h4><span class="pub-court-card__status">—</span></header></article>`)).join('');
+
     const wait = document.getElementById('public-waitlist');
     if(!wait) return;
-    wait.className = "responsive-grid"; 
-    wait.innerHTML = state.waitlist.map((item, i) => `
-        <div class="glass-card p-5 rounded-2xl bg-white/5 border-white/10 flex flex-col justify-between min-h-[160px]">
-            <div class="flex justify-between items-start mb-4">
-                <span class="px-2 py-1 bg-indigo-500/20 text-indigo-300 text-[10px] font-bold rounded uppercase tracking-widest">Grupo ${i+1}</span>
-                <span class="text-[10px] font-medium text-gray-500">${item.registrationTime}</span>
-            </div>
-            <div class="flex-1 mb-4">
-                <p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-1.5">Jogadores</p>
-                <div class="text-sm font-bold text-white leading-tight space-y-1">
-                    ${item.players.map(p => `<div class="truncate border-b border-white/5 pb-0.5 last:border-0">${escapeHtml(p)}</div>`).join('')}
-                </div>
-            </div>
-            <div class="pt-3 border-t border-white/5">
-                <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">${escapeHtml(item.activity)}</p>
-            </div>
-        </div>`).join('') || '<div class="col-span-full"><p class="text-center text-gray-500 font-medium py-12 text-lg uppercase tracking-widest opacity-40">Fila de Espera Vazia</p></div>';
+    wait.className = "pub-queue-list";
+    wait.innerHTML = state.waitlist.length ? `
+        <div class="pub-queue-row pub-queue-row--head" aria-hidden="true">
+            <span>Pos.</span><span>Jogadores</span><span>Atividade</span><span class="text-right">Inscrição</span>
+        </div>
+        <ol class="pub-queue-rows">
+        ${state.waitlist.map((item, i) => renderItemSafely('Público · fila', item, () => `
+            <li class="pub-queue-row">
+                <span class="pub-queue-row__pos"><span class="sr-only">Grupo </span>${i+1}º</span>
+                <span class="pub-queue-row__players">${item.players.map(p => escapeHtml(p)).join(' / ')}</span>
+                <span class="pub-queue-row__activity">${escapeHtml(item.activity)}</span>
+                <span class="pub-queue-row__time"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(item.registrationTime || '')}</span>
+            </li>`, '')).join('')}
+        </ol>` : '<div class="cc-empty"><i class="fas fa-mug-hot" aria-hidden="true"></i>Fila de Espera Vazia</div>';
 }
 
 // ============================================================
@@ -510,31 +452,6 @@ function renderPublic() {
 // ============================================================
 
 let currentAnalyticsPeriod = 'rolling';
-
-function switchPublicTab(tab) {
-    const panelStatus = document.getElementById('pub-panel-status');
-    const panelAnalytics = document.getElementById('pub-panel-analytics');
-    const btnStatus = document.getElementById('pub-tab-status');
-    const btnAnalytics = document.getElementById('pub-tab-analytics');
-    if (!panelStatus || !panelAnalytics) return;
-
-    if (tab === 'status') {
-        panelStatus.classList.remove('hidden');
-        panelAnalytics.classList.add('hidden');
-        btnStatus.classList.add('bg-indigo-600','text-white','shadow-lg');
-        btnStatus.classList.remove('text-gray-400','hover:text-white','hover:bg-white/5');
-        btnAnalytics.classList.remove('bg-indigo-600','text-white','shadow-lg');
-        btnAnalytics.classList.add('text-gray-400','hover:text-white','hover:bg-white/5');
-    } else {
-        panelStatus.classList.add('hidden');
-        panelAnalytics.classList.remove('hidden');
-        btnAnalytics.classList.add('bg-indigo-600','text-white','shadow-lg');
-        btnAnalytics.classList.remove('text-gray-400','hover:text-white','hover:bg-white/5');
-        btnStatus.classList.remove('bg-indigo-600','text-white','shadow-lg');
-        btnStatus.classList.add('text-gray-400','hover:text-white','hover:bg-white/5');
-        renderPublicAnalytics();
-    }
-}
 
 function changeAnalyticsPeriod(period) {
     currentAnalyticsPeriod = period;
@@ -546,15 +463,15 @@ function changeAnalyticsPeriod(period) {
     
     [btnDay, btnWeek, btnRolling].forEach(btn => {
         if (btn) {
-            btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
-            btn.classList.add('text-gray-400');
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-pressed', 'false');
         }
     });
-    
+
     const activeBtn = document.getElementById(`btn-period-${period}`);
     if (activeBtn) {
-        activeBtn.classList.remove('text-gray-400');
-        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+        activeBtn.classList.add('is-active');
+        activeBtn.setAttribute('aria-pressed', 'true');
     }
     
     // Atualizar legenda
@@ -679,7 +596,7 @@ function renderPublicAnalytics() {
                             <span class="text-xs font-bold" style="color:${barColorHex(avgRate)}">${avgRate.toFixed(1)}%</span>
                         </div>
                     </div>
-                    <div class="h-3 bg-white/5 rounded-full overflow-hidden">
+                    <div class="h-3 cc-track rounded-full overflow-hidden">
                         <div class="${color} h-full transition-all duration-700 rounded-full" style="width:${Math.min(avgRate,100)}%"></div>
                     </div>
                     <div class="flex gap-4 text-[10px] text-gray-500">
@@ -700,9 +617,9 @@ function renderPublicAnalytics() {
     if (periodContainer) {
         const daysInRange = countDaysInRange(startDate, endDate);
         const periods = [
-            { name: 'Manhã', key: 'morning', icon: 'fa-sun', color: 'text-amber-400', bg: 'bg-amber-500' },
-            { name: 'Tarde', key: 'afternoon', icon: 'fa-cloud-sun', color: 'text-orange-400', bg: 'bg-orange-500' },
-            { name: 'Noite', key: 'evening', icon: 'fa-moon', color: 'text-indigo-400', bg: 'bg-indigo-500' }
+            { name: 'Manhã', key: 'morning', icon: 'fa-sun', color: CC_COLOR.ochre },
+            { name: 'Tarde', key: 'afternoon', icon: 'fa-cloud-sun', color: CC_COLOR.terracota },
+            { name: 'Noite', key: 'evening', icon: 'fa-moon', color: CC_COLOR.verde }
         ];
         periodContainer.innerHTML = '';
         periods.forEach(p => {
@@ -710,14 +627,14 @@ function renderPublicAnalytics() {
             const occupied = analytics.courts.reduce((sum, c) => sum + c.periods[p.key].occupiedMinutes, 0);
             const rate = totalMins > 0 ? Math.min((occupied / totalMins) * 100, 100) : 0;
             periodContainer.innerHTML += `
-                <div class="glass-card p-5 rounded-2xl space-y-3 text-center">
-                    <i class="fas ${p.icon} ${p.color} text-2xl"></i>
+                <div class="cc-subtile p-4 space-y-2.5 text-center">
+                    <i class="fas ${p.icon} text-xl" style="color:${p.color}" aria-hidden="true"></i>
                     <p class="font-bold text-white text-sm">${p.name}</p>
                     <p class="text-[10px] text-gray-500 font-bold">${PERIODS[p.key].name === 'Manhã' ? '06:30-12:30' : PERIODS[p.key].name === 'Tarde' ? '12:31-18:30' : '18:31-22:00'}</p>
-                    <div class="h-2 bg-white/5 rounded-full overflow-hidden">
-                        <div class="${p.bg} h-full rounded-full" style="width:${Math.min(rate,100)}%"></div>
+                    <div class="h-2 cc-track rounded-full overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${Math.min(rate,100)}%;background:${p.color}"></div>
                     </div>
-                    <p class="${p.color} font-bold text-xl">${rate.toFixed(1)}%</p>
+                    <p class="font-bold text-xl data-mono" style="color:${p.color}">${rate.toFixed(1)}%</p>
                     <p class="text-[10px] text-gray-500">${formatHours(occupied)} utilizadas</p>
                 </div>
             `;
@@ -727,12 +644,12 @@ function renderPublicAnalytics() {
     // ---- Mix de Atividades ----
     const actBar = document.getElementById('pub-activity-bar');
     const actBreakdown = document.getElementById('pub-activity-breakdown');
-    const actColors = ['#6366f1','#10b981','#f59e0b','#a855f7','#3b82f6','#ef4444'];
+    const actColors = CC_CHART_COLORS;
     const sortedActivities = Object.entries(analytics.activityData.byType).sort((a,b) => b[1].totalMinutes - a[1].totalMinutes);
     const totalMins = analytics.overall.totalPlayMinutes;
     if (actBar && actBreakdown) {
         if (sortedActivities.length === 0) {
-            actBar.innerHTML = '<div class="w-full h-full bg-white/10 rounded-full"></div>';
+            actBar.innerHTML = '<div class="w-full h-full cc-track rounded-full"></div>';
             actBreakdown.innerHTML = '<p class="text-center text-gray-500 text-sm py-4">Nenhum dado disponível.</p>';
         } else {
             actBar.innerHTML = sortedActivities.map(([act, data], i) => {
@@ -787,11 +704,11 @@ function renderPublicAnalytics() {
             wdChart.innerHTML = hourlyCounts.map((count, hour) => {
                 if (hour < 6 || hour > 22) return ''; // Só mostra horário de funcionamento
                 const heightPct = (count / maxCount) * 100;
-                const col = '#6366f1';
+                const col = CC_COLOR.terracota;
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1.5">
                         <span class="text-[8px] font-bold" style="color:${col}">${count > 0 ? count : ''}</span>
-                        <div class="w-full bg-white/5 rounded-t-lg overflow-hidden relative" style="height:96px">
+                        <div class="w-full cc-track rounded-t-lg overflow-hidden relative" style="height:96px">
                             <div class="absolute bottom-0 left-0 right-0 rounded-t-lg transition-all duration-700" style="height:${heightPct}%;background:${col}40;border-top:2px solid ${col}"></div>
                         </div>
                         <span class="text-[8px] font-bold text-gray-400">${hour}h</span>
@@ -820,14 +737,14 @@ function renderPublicAnalytics() {
 
             const maxCount = Math.max(...byWd.map(d => d.count), 1);
             const daysShort = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-            const dayColors = ['#6366f1','#10b981','#10b981','#10b981','#10b981','#f59e0b','#6366f1'];
+            const dayColors = [CC_COLOR.sage, CC_COLOR.verde, CC_COLOR.verde, CC_COLOR.verde, CC_COLOR.verde, CC_COLOR.verde, CC_COLOR.sage];
             wdChart.innerHTML = byWd.map((wd, i) => {
                 const heightPct = (wd.count / maxCount) * 100;
-                const col = wd.name === busiest.name ? '#f59e0b' : dayColors[i];
+                const col = wd.name === busiest.name ? CC_COLOR.terracota : dayColors[i];
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1.5">
                         <span class="text-[9px] font-bold" style="color:${col}">${wd.count > 0 ? wd.count : ''}</span>
-                        <div class="w-full bg-white/5 rounded-t-lg overflow-hidden relative" style="height:96px">
+                        <div class="w-full cc-track rounded-t-lg overflow-hidden relative" style="height:96px">
                             <div class="absolute bottom-0 left-0 right-0 rounded-t-lg transition-all duration-700" style="height:${heightPct}%;background:${col}40;border-top:2px solid ${col}"></div>
                         </div>
                         <span class="text-[10px] font-bold text-gray-400">${daysShort[i]}</span>
@@ -883,42 +800,12 @@ function exportDashboardData() {
     showToast("Histórico completo exportado com sucesso!", "success");
 }
 
-/** G.5: exportWithdrawals com novas colunas */
-function exportWithdrawals() {
-    if (state.withdrawals.length === 0) return showToast("Nenhuma desistência para exportar!", "warning");
-    const sep = ";";
-    const headers = ["Data Inscrição", "Hora Inscrição", "Data Desistência", "Hora Desistência", "Jogadores", "Atividade", "Observação",
-        "Tempo na Fila (min)", "Número de Jogadores"]; // Novas colunas G.5
-    const rows = state.withdrawals.map(w => {
-        let tempoFila = 0;
-        if (w.registrationTime && w.withdrawnAt) {
-            try {
-                const [h1, m1] = w.registrationTime.split(':').map(Number);
-                const [h2, m2] = w.withdrawnAt.split(':').map(Number);
-                tempoFila = (h2 * 60 + m2) - (h1 * 60 + m1);
-                if (tempoFila < 0) tempoFila = 0;
-            } catch(e) {}
-        }
-        return [
-            w.registrationDate || w.withdrawnDate, w.registrationTime, w.withdrawnDate, w.withdrawnAt,
-            w.players.join(' | '), w.activity, w.observation || "",
-            tempoFila, (w.players || []).length
-        ];
-    });
-    const csvContent = [headers, ...rows].map(e => e.map(v => csvField(v, sep)).join(sep)).join("\n");
-    const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `desistencias_fila_${localDateStamp()}.csv`);
-    document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    showToast("Relatório de desistências exportado!", "success");
-}
-
 /** G.3: Atualiza KPIs de período, quadra ociosa e pico de espera no dashboard */
 function updateDashboardExtra() {
     const todayDate = getTodayDate();
-    const todayHistory = state.history.filter(h => h.date === todayDate);
+    // Mesmo filtro de updateDashboard(): Bloqueio/Chuva/Torneio não são jogo.
+    const todayHistory = state.history.filter(h => h.date === todayDate
+        && !NON_PLAY_ACTIVITIES.includes(String(h.activity || '').toUpperCase()));
 
     // Média por período
     const periods = { morning: [], afternoon: [], evening: [] };

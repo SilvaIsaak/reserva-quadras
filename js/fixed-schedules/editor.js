@@ -40,10 +40,10 @@ function renderLessonWeeklyPreview() {
         const schedules = FIXED_SCHEDULES[court] || [];
         
         html += `
-            <div class="glass-card p-4 rounded-xl space-y-3">
-                <div class="flex items-center gap-2 border-b border-white/10 pb-3">
-                    <i class="fas fa-table-tennis-paddle-ball text-indigo-400 text-sm"></i>
-                    <h4 class="font-bold text-white text-sm">${court}</h4>
+            <div class="cc-subtile p-3 md:p-4 space-y-3">
+                <div class="flex items-center gap-2 border-b border-[var(--divider)] pb-3">
+                    <i class="fas fa-table-tennis-paddle-ball cc-accent text-sm" aria-hidden="true"></i>
+                    <h4 class="font-bold text-white text-sm">${escapeHtml(court)}</h4>
                 </div>
                 <div class="space-y-2">
         `;
@@ -65,9 +65,9 @@ function renderLessonWeeklyPreview() {
             
             const lessonTimes = lessons.map(l => `${l.start} - ${l.end}`).join(', ');
             html += `
-                <div class="text-[10px] p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-                    <strong class="text-amber-300">${day}:</strong>
-                    <span class="text-amber-200 ml-1">${lessonTimes}</span>
+                <div class="cc-lesson-day">
+                    <strong>${day}:</strong>
+                    <span class="ml-1 data-mono">${lessonTimes}</span>
                 </div>
             `;
         });
@@ -101,10 +101,10 @@ function renderLessonScheduleEditor() {
         const cAttr = escapeJsAttr(court);
 
         html += `
-            <div class="glass-card p-4 rounded-xl space-y-3">
+            <div class="cc-subtile p-3 md:p-4 space-y-3">
                 <div class="lesson-court-header" onclick="toggleLessonCourtEditor('${cAttr}')">
                     <div class="flex items-center gap-2">
-                        <i class="fas fa-table-tennis-paddle-ball text-indigo-400"></i>
+                        <i class="fas fa-table-tennis-paddle-ball cc-accent" aria-hidden="true"></i>
                         <span class="font-bold text-white">${escapeHtml(court)}</span>
                     </div>
                     <i class="fas fa-chevron-down text-gray-400 transition-transform" id="chevron-${escapeHtml(court)}" style="transform: rotate(${isOpen ? '180' : '0'}deg)"></i>
@@ -115,8 +115,8 @@ function renderLessonScheduleEditor() {
         schedules.forEach((schedule, idx) => {
             const dayToggles = dayLabels.map((label, d) => {
                 const active = schedule.days.includes(d);
-                return `<button type="button" onclick="toggleLessonScheduleDay('${cAttr}', ${idx}, ${d})"
-                    class="w-8 h-8 rounded-lg text-[10px] font-bold border transition-all ${active ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white/5 text-gray-400 border-white/10'}">${label}</button>`;
+                return `<button type="button" aria-pressed="${active}" aria-label="${label}" onclick="toggleLessonScheduleDay('${cAttr}', ${idx}, ${d})"
+                    class="cc-day-toggle">${label}</button>`;
             }).join('');
 
             html += `
@@ -141,7 +141,7 @@ function renderLessonScheduleEditor() {
                         </select>
                     </div>
                     <div class="row-delete">
-                        <button onclick="removeLessonSchedule('${cAttr}', ${idx})" class="w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all border border-red-500/20">
+                        <button onclick="removeLessonSchedule('${cAttr}', ${idx})" aria-label="Remover período" class="cc-btn cc-btn--danger !min-h-0 w-8 h-8 !p-0">
                             <i class="fas fa-trash-can text-xs"></i>
                         </button>
                     </div>
@@ -150,8 +150,8 @@ function renderLessonScheduleEditor() {
         });
 
         html += `
-                    <button onclick="addLessonSchedule('${cAttr}')" class="w-full py-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold text-[10px] uppercase tracking-widest hover:bg-indigo-500 hover:text-white transition-all">
-                        <i class="fas fa-plus mr-2"></i>Adicionar Período
+                    <button onclick="addLessonSchedule('${cAttr}')" class="cc-btn cc-btn--ghost cc-btn--sm w-full" style="border-style:dashed">
+                        <i class="fas fa-plus" aria-hidden="true"></i>Adicionar Período
                     </button>
                 </div>
             </div>
@@ -227,7 +227,27 @@ function addLessonSchedule(court) {
  * imediato deste dispositivo) e Supabase (fonte de verdade multi-dispositivo,
  * lida de volta por loadSettings() em cada reconexão/tempo real).
  */
+// Devolve a mensagem do primeiro período inválido, ou null. Início = fim caía
+// no ramo "cruza a meia-noite" de getActiveScheduleFor e virava aula de 24h;
+// horário vazio virava 00:00; período sem dia nunca valia.
+function validateFixedSchedules() {
+    const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+    for (const court of Object.keys(FIXED_SCHEDULES)) {
+        const list = FIXED_SCHEDULES[court] || [];
+        for (let i = 0; i < list.length; i++) {
+            const s = list[i];
+            const where = `${court}, período ${i + 1}`;
+            if (!hhmm.test(s.start || '') || !hhmm.test(s.end || '')) return `${where}: preencha início e fim (HH:MM).`;
+            if (s.start === s.end) return `${where}: início e fim não podem ser iguais.`;
+            if (!Array.isArray(s.days) || s.days.length === 0) return `${where}: marque ao menos um dia.`;
+        }
+    }
+    return null;
+}
+
 async function saveFixedSchedules() {
+    const invalid = validateFixedSchedules();
+    if (invalid) { showToast(invalid, 'error'); return; }
     storage.set('rq_pro_fixed_schedules', FIXED_SCHEDULES);
     const ok = await dbSaveSettings({ fixedSchedules: FIXED_SCHEDULES });
     applyFixedSchedules();
@@ -242,8 +262,11 @@ async function saveFixedSchedules() {
 async function resetFixedSchedules() {
     if (!confirm('Deseja resetar todos os horários para os padrões?')) return;
 
+    // Só recarrega se o banco confirmou — senão loadSettings() traria de volta
+    // a grade personalizada e o reset seria desfeito em silêncio.
+    const ok = await dbSaveSettings({ fixedSchedules: null });
+    if (!ok) return;
     storage.remove('rq_pro_fixed_schedules');
-    await dbSaveSettings({ fixedSchedules: null });
     location.reload();
 }
 

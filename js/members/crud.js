@@ -53,12 +53,12 @@ function renderMembersList() {
                         ${nameList.map((name, idx) => `
                         <div class="flex items-center justify-between gap-2 py-1 border-b border-white/5 last:border-0">
                             <span class="text-sm text-white font-bold truncate">${escapeHtml(name)}</span>
-                            <button onclick="removeMemberName('${escapeJsAttr(title)}', ${idx})" class="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all text-[10px]"><i class="fas fa-times"></i></button>
+                            <button onclick="removeMemberName('${escapeJsAttr(title)}', ${idx})" aria-label="Remover ${escapeHtml(name)}" class="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all text-[10px]"><i class="fas fa-times"></i></button>
                         </div>`).join('')}
                     </div>
                     <button onclick="addNameToTitle('${escapeJsAttr(title)}')" class="mt-2 text-[9px] font-black text-indigo-400 uppercase tracking-widest hover:text-indigo-300 transition-all flex items-center gap-1"><i class="fas fa-plus"></i> Adicionar nome</button>
                 </div>
-                <button onclick="deleteMemberTitle('${escapeJsAttr(title)}')" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all text-xs border border-red-500/20"><i class="fas fa-trash"></i></button>
+                <button onclick="deleteMemberTitle('${escapeJsAttr(title)}')" aria-label="Excluir título ${escapeHtml(title)}" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all text-xs border border-red-500/20"><i class="fas fa-trash"></i></button>
             </div>
         </div>`;
     }).join('');
@@ -84,25 +84,34 @@ function addNewMember() {
     showToast(`${name} adicionado ao título ${title}!`, 'success');
 }
 
-function deleteMemberTitle(title) {
+// Remove do aparelho só depois que o banco confirmar: título com jogos no
+// histórico é recusado pela FK, e antes a tela dizia "Título removido" mesmo
+// assim (ele voltava na próxima sincronização).
+async function deleteMemberTitle(title) {
     if (!confirm(`Excluir o título ${title} e todos os seus sócios?`)) return;
+    const ok = await dbDeleteMemberTitle(title);
+    if (!ok) return; // dbDeleteMemberTitle já mostrou o motivo
     delete state.members[title];
     saveLocal();
-    dbDeleteMemberTitle(title);
     renderMembersList();
     showToast(`Título ${title} removido.`, 'success');
 }
 
-function removeMemberName(title, idx) {
+async function removeMemberName(title, idx) {
     if (!state.members[title]) return;
-    const names = Array.isArray(state.members[title]) ? state.members[title] : [state.members[title]];
+    const current = Array.isArray(state.members[title]) ? state.members[title] : [state.members[title]];
+    const name = current[idx];
+    if (!confirm(`Remover ${name} do título ${title}?`)) return;
+    const names = current.slice();
     names.splice(idx, 1);
-    saveLocal();
     if (names.length === 0) {
+        const ok = await dbDeleteMemberTitle(title);
+        if (!ok) return;
         delete state.members[title];
-        dbDeleteMemberTitle(title);
+        saveLocal();
     } else {
         state.members[title] = names;
+        saveLocal();
         dbUpsertMember(title, names);
     }
     renderMembersList();
