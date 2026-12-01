@@ -1,0 +1,150 @@
+{
+  "pass": true,
+  "semGuard": {
+    "completed": true,
+    "results": {
+      "fetch-string": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "fetch-URL-ip": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "fetch-Request": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "fetch-desconhecido-pelo-guard-anterior": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "xhr": {
+        "blocked": true,
+        "error": "xhr error"
+      },
+      "websocket-host": {
+        "blocked": true,
+        "error": "ws error"
+      },
+      "websocket-ip": {
+        "blocked": true,
+        "error": "ws error"
+      },
+      "img": {
+        "blocked": true,
+        "error": "img error"
+      },
+      "script": {
+        "blocked": true,
+        "error": "script error"
+      },
+      "css": {
+        "blocked": true,
+        "error": "css error"
+      },
+      "redirect": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "beacon": {
+        "blocked": false,
+        "queued": true
+      },
+      "local-autorizado": {
+        "blocked": false,
+        "ok": true,
+        "body": "local-ok"
+      }
+    },
+    "guardActive": false,
+    "cdpBlocked": [
+      "XHR https://dominio-ficticio-stb124.invalid/a",
+      "XHR http://192.0.2.10/b",
+      "XHR https://outro-ficticio-stb124.invalid/c",
+      "XHR https://cdn.desconhecido-stb124.invalid/lib.js",
+      "XHR https://xhr-ficticio-stb124.invalid/",
+      "Image https://img-ficticio-stb124.invalid/x.png",
+      "Script https://js-ficticio-stb124.invalid/x.js",
+      "Stylesheet https://css-ficticio-stb124.invalid/x.css",
+      "XHR http://redirect-destino-stb124.invalid/segredo",
+      "Ping https://beacon-ficticio-stb124.invalid/"
+    ],
+    "websocketsCreated": [
+      "wss://ws-ficticio-stb124.invalid/s",
+      "ws://192.0.2.11/s"
+    ],
+    "websocketHandshakes": 0,
+    "localAllowed": true,
+    "leaks": []
+  },
+  "comGuard": {
+    "completed": true,
+    "results": {
+      "fetch-string": {
+        "blocked": true,
+        "error": "[guard] fetch bloqueado no harness (negação por padrão): https://dominio-ficticio-stb124.invalid/a"
+      },
+      "fetch-URL-ip": {
+        "blocked": true,
+        "error": "[guard] fetch bloqueado no harness (negação por padrão): http://192.0.2.10/b"
+      },
+      "fetch-Request": {
+        "blocked": true,
+        "error": "[guard] fetch bloqueado no harness (negação por padrão): https://outro-ficticio-stb124.invalid/c"
+      },
+      "fetch-desconhecido-pelo-guard-anterior": {
+        "blocked": true,
+        "error": "[guard] fetch bloqueado no harness (negação por padrão): https://cdn.desconhecido-stb124.invalid/lib.js"
+      },
+      "xhr": {
+        "blocked": true,
+        "error": "[guard] xhr bloqueado no harness (negação por padrão): https://xhr-ficticio-stb124.invalid/"
+      },
+      "websocket-host": {
+        "blocked": true,
+        "error": "[guard] websocket bloqueado no harness (negação por padrão): wss://ws-ficticio-stb124.invalid/s"
+      },
+      "websocket-ip": {
+        "blocked": true,
+        "error": "[guard] websocket bloqueado no harness (negação por padrão): ws://192.0.2.11:80/s"
+      },
+      "img": {
+        "blocked": true,
+        "error": "img error"
+      },
+      "script": {
+        "blocked": true,
+        "error": "script error"
+      },
+      "css": {
+        "blocked": true,
+        "error": "css error"
+      },
+      "redirect": {
+        "blocked": true,
+        "error": "Failed to fetch"
+      },
+      "beacon": {
+        "blocked": true,
+        "queued": true
+      },
+      "local-autorizado": {
+        "blocked": false,
+        "ok": true,
+        "body": "local-ok"
+      }
+    },
+    "guardActive": true,
+    "cdpBlocked": [
+      "Image https://img-ficticio-stb124.invalid/x.png",
+      "Script https://js-ficticio-stb124.invalid/x.js",
+      "Stylesheet https://css-ficticio-stb124.invalid/x.css",
+      "XHR http://redirect-destino-stb124.invalid/segredo"
+    ],
+    "websocketsCreated": [],
+    "websocketHandshakes": 0,
+    "localAllowed": true,
+    "leaks": []
+  }
+}
