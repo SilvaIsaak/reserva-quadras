@@ -25,16 +25,14 @@ function closeAllActivities(options) {
     // rodando essa automação em segundo plano só gerava erro de permissão.
     if (currentUser !== 'esportes') return;
     const opts = options || {};
-    // Sem snapshot explícito, este fechamento usaria state.bookings AO VIVO —
-    // que logo após o login ainda pode ser só o cache local (rq_pro_*) deste
-    // dispositivo, desatualizado em relação ao que outras máquinas já
-    // gravaram no Supabase. Com snapshot (fechamento retroativo, ver
-    // closeStaleActivities) os dados já vêm congelados, então não precisa
-    // esperar — só o corte automático das 22h ao vivo precisa desse cuidado.
-    if (!opts.snapshot && !hasLoadedOnce) return;
+    if (!hasLoadedOnce) return;
     const now = getAccurateNow();
-    // `dateStr` permite encerrar retroativamente um dia anterior (ver closeStaleActivities)
-    const currentDate = opts.dateStr || now.toLocaleDateString('pt-BR');
+    const currentDate = opts.force ? opts.dateStr : (opts.dateStr || now.toLocaleDateString('pt-BR'));
+    // A recuperação de atrasados exige relógio sincronizado, dia anterior em SP
+    // e metadados do servidor em cada linha. Nunca confie na data do cache.
+    const businessToday = opts.force && _timeSynced ? _rqSaoPauloDay(now) : null;
+    const closingDay = opts.force && currentDate ? ptBrDateToISO(currentDate) : null;
+    if (opts.force && (!opts.snapshot || !businessToday || !closingDay || closingDay >= businessToday)) return;
     const weekdayName = (() => {
         const d = parseDate(currentDate);
         return d ? d.toLocaleDateString('pt-BR', { weekday: 'long' })
@@ -43,7 +41,7 @@ function closeAllActivities(options) {
     
     // Verificar se já encerramos hoje (o "follow-up" é a 2ª passada da MESMA
     // execução, para linhas que mudaram de status no meio do encerramento)
-    if (lastClosingDate === currentDate && !opts.followUp) {
+    if (!opts.force && lastClosingDate === currentDate && !opts.followUp) {
         return;
     }
     
@@ -57,13 +55,13 @@ function closeAllActivities(options) {
     // Encerrar todas as atividades
     const endTime = "22:00";
 
-    // No fechamento retroativo (opts.snapshot), usar o retrato capturado em
-    // closeStaleActivities — não state.bookings ao vivo, que a essa altura já
-    // pode ter sido sobrescrito pela carga do Supabase com as reservas de HOJE
-    // (ver comentário em closeStaleActivities). Sem isso, reservas recém-criadas
-    // eram arquivadas com a data antiga e desapareciam do quadro.
     const onlyIds = opts.onlyIds || null;
-    const bookingsToClose = opts.snapshot ? opts.snapshot.bookings : state.bookings.filter(b => !onlyIds || onlyIds.has(String(b.id)));
+    const isEligible = row => (!onlyIds || onlyIds.has(String(row.id)))
+        && (!opts.force || _rqRetroactiveDay(row) === closingDay);
+    const bookingsToClose = (opts.snapshot?.bookings || state.bookings).filter(isEligible);
+    const waitlistToClose = (opts.snapshot?.waitlist || state.waitlist).filter(isEligible);
+    if (opts.force && !bookingsToClose.length && !waitlistToClose.length) return;
+    const expected = row => opts.force ? { expectCreatedAt: row.createdAt, expectUpdatedAt: row.updatedAt } : {};
     for (const booking of bookingsToClose) {
         let playDuration = 0;
         if (booking.startTime) {
@@ -108,7 +106,6 @@ function closeAllActivities(options) {
     state.bookings = state.bookings.filter(b => !closedIds.has(b.id));
 
     // Mover fila de espera para desistências
-    const waitlistToClose = opts.snapshot ? opts.snapshot.waitlist : state.waitlist.filter(w => !onlyIds || onlyIds.has(String(w.id)));
     for (const entry of waitlistToClose) {
         state.withdrawals.push({
             ...entry,
@@ -120,8 +117,10 @@ function closeAllActivities(options) {
     state.waitlist = state.waitlist.filter(w => !closedWaitlistIds.has(w.id));
 
     // Atualizar a última data de encerramento
-    lastClosingDate = currentDate;
-    storage.set('last_closing_date', lastClosingDate);
+    if (!opts.force) {
+        lastClosingDate = currentDate;
+        storage.set('last_closing_date', lastClosingDate);
+    }
 
     saveLocal();
     // STB-113 (rotina das 22h): UPDATE condicional por linha — a linha só é
@@ -131,9 +130,9 @@ function closeAllActivities(options) {
     _persistClosing([
         ...bookingsToClose.map(b => {
             const h = state.history.find(x => x.id === b.id);
-            return { id: b.id, expectStatus: 'court', row: { status: 'history', history_date: ptBrDateToISO(currentDate), weekday: weekdayName, end_time: endTime, play_duration_min: h.playDuration, wait_duration_min: h.waitDuration, encerrado_por: 'automatico_22h' } };
+            return { id: b.id, expectStatus: 'court', ...expected(b), row: { status: 'history', history_date: ptBrDateToISO(currentDate), weekday: weekdayName, end_time: endTime, play_duration_min: h.playDuration, wait_duration_min: h.waitDuration, encerrado_por: 'automatico_22h' } };
         }),
-        ...waitlistToClose.map(w => ({ id: w.id, expectStatus: 'waitlist', row: { status: 'withdrawn', withdrawn_at: endTime, withdrawn_date: ptBrDateToISO(currentDate) } }))
+        ...waitlistToClose.map(w => ({ id: w.id, expectStatus: 'waitlist', ...expected(w), row: { status: 'withdrawn', withdrawn_at: endTime, withdrawn_date: ptBrDateToISO(currentDate) } }))
     ], opts, currentDate);
     render();
     
@@ -225,42 +224,42 @@ function _buildArchive(booking, reason, endTimeStr) {
     } };
 }
 
-// Retrato das reservas/fila "de ontem" capturado na primeira detecção de
-// virada de dia — antes que restoreSession()/loginAs() completem e a carga do
-// Supabase sobrescreva state.bookings com as reservas de HOJE. closeStaleActivities
-// tenta de novo a cada 30s até o login confirmar currentUser; sem congelar esse
-// retrato, a tentativa que finalmente executa usaria state.bookings já atualizado
-// e arquivaria reservas recém-criadas (de hoje) sob a data antiga, apagando-as
-// do quadro assim que a recepção começasse a inserir dados.
-let _staleActivitiesSnapshot = null;
+const _rqSaoPauloCalendar = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric'
+});
+function _rqSaoPauloDay(date) {
+    if (!Number.isFinite(date.getTime())) return null;
+    return ptBrDateToISO(_rqSaoPauloCalendar.format(date));
+}
 
-// Fechamento retroativo. O encerramento das 22:00 só roda com a página aberta —
-// se a recepção fechasse o navegador às 21h, na manhã seguinte as quadras
-// apareciam ocupadas com os jogadores do dia anterior (e ficavam assim o dia
-// inteiro), e o histórico daquele dia nunca era gravado.
+function _rqRetroactiveDay(row) {
+    // Sem carimbo de servidor e versão, não é seguro arquivar automaticamente.
+    // Datas declaradas que discordam da criação também exigem análise manual.
+    if (typeof row?.createdAt !== 'string' || typeof row.updatedAt !== 'string'
+        || !Number.isFinite(Date.parse(row.updatedAt))) return null;
+    const day = _rqSaoPauloDay(new Date(row.createdAt));
+    if (!day || (row.registrationDate && ptBrDateToISO(row.registrationDate) !== day)) return null;
+    return day;
+}
+
+// Recuperação de sessões remanescentes: o dia é individual, nunca inferido de
+// last_active_date ou de um retrato capturado antes da carga do Supabase.
 function closeStaleActivities() {
-    const todayDate = getTodayDate();
-    const lastActive = storage.get('last_active_date');
-
-    if (lastActive && lastActive !== todayDate) {
-        if (!_staleActivitiesSnapshot) {
-            _staleActivitiesSnapshot = { bookings: state.bookings.slice(), waitlist: state.waitlist.slice() };
+    if (currentUser !== 'esportes' || !hasLoadedOnce || !_timeSynced) return;
+    const today = _rqSaoPauloDay(getAccurateNow());
+    if (!today) return;
+    const snapshots = new Map();
+    for (const [key, rows] of [['bookings', state.bookings], ['waitlist', state.waitlist]]) {
+        for (const row of rows) {
+            const day = _rqRetroactiveDay(row);
+            if (!day || day >= today) continue;
+            if (!snapshots.has(day)) snapshots.set(day, { bookings: [], waitlist: [] });
+            snapshots.get(day)[key].push(row);
         }
-        if (_staleActivitiesSnapshot.bookings.length > 0 || _staleActivitiesSnapshot.waitlist.length > 0) {
-            // No boot, restoreSession() ainda pode não ter restaurado currentUser
-            // (é assíncrona) — closeAllActivities já se protege com esse mesmo
-            // guard e vira um no-op nesse caso. Sem retornar aqui antes de marcar
-            // "last_active_date", esse dia ficava marcado como processado mesmo
-            // sem ter fechado nada, e o fechamento retroativo nunca mais era
-            // tentado de novo (o setInterval seguinte já vê lastActive === todayDate).
-            if (currentUser !== 'esportes') return;
-            lastClosingDate = ''; // liberar o guard "já encerramos hoje" para a data anterior
-            closeAllActivities({ force: true, dateStr: lastActive, snapshot: _staleActivitiesSnapshot });
-        }
-        _staleActivitiesSnapshot = null;
     }
-
-    storage.set('last_active_date', todayDate);
+    for (const [day, snapshot] of snapshots) {
+        closeAllActivities({ force: true, dateStr: isoDateToPtBr(day), snapshot });
+    }
 }
 
 // Reflete o estado real da conexão no indicador da barra e no painel de nuvem.

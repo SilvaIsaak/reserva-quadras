@@ -125,10 +125,15 @@ const TIME_SOURCES = [
     {
         label: 'timeapi.io',
         async fetch() {
-            const res = await fetchWithTimeout('https://timeapi.io/api/time/current/zone?timeZone=America%2FSao_Paulo', { cache: 'no-store' });
+            const res = await fetchWithTimeout('https://timeapi.io/api/time/current/zone?timeZone=UTC', { cache: 'no-store' });
             if (!res.ok) throw new Error('timeapi falhou');
             const data = await res.json();
-            return new Date(data.dateTime).getTime();
+            // A API devolve horário civil sem offset; em UTC, nunca interprete
+            // esse valor no fuso configurado no computador.
+            if (data.timeZone !== 'UTC' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?$/.test(data.dateTime)) {
+                throw new Error('timeapi não retornou uma data UTC válida');
+            }
+            return Date.parse(data.dateTime.endsWith('Z') ? data.dateTime : data.dateTime + 'Z');
         },
     },
     {
@@ -147,6 +152,7 @@ async function syncInternetTime() {
         try {
             const t0 = Date.now();
             const serverMs = await source.fetch();
+            if (!Number.isFinite(serverMs)) throw new Error('horário inválido');
             const t1 = Date.now();
             _timeOffset = serverMs - (t0 + t1) / 2;
             _timeSynced = true;
@@ -160,6 +166,7 @@ async function syncInternetTime() {
         }
     }
     _timeSynced = false;
+    _timeOffset = 0;
     if (_syncIndicatorEl()) {
         _syncIndicatorEl().title = 'Sem sincronização — usando relógio local';
         _syncIndicatorEl().classList.replace('text-emerald-400','text-gray-500');

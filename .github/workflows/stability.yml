@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tests/stability/node/retroactive-closing.test.mjs
       - run: node tests/stability/node/persistence-01a2-fixes.test.mjs
       - run: node tests/stability/node/runner-exit.test.mjs
 
