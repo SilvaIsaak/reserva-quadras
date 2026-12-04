@@ -536,7 +536,10 @@ function renderAdmin() {
                 <div class="court-card-head">
                     <div class="court-card-title">
                         ${courtIcon}
-                        <span class="court-card-name">${escapeHtml(c)}<span class="sr-only">: ${stateLabel}</span></span>
+                        <div class="court-card-title-copy">
+                            <span class="court-card-name">${escapeHtml(c)}<span class="sr-only">: ${stateLabel}</span></span>
+                            <span class="court-card-highlight-label" aria-hidden="true">${stateLabel}</span>
+                        </div>
                     </div>
                     <div class="court-card-actions">
                         ${b ? `<button onclick="openEditModal('${escapeJsAttr(c)}')" class="court-card-icon-btn" title="Editar" aria-label="Editar ${escapeHtml(c)}"><i class="fas fa-pen"></i></button>` : ''}
