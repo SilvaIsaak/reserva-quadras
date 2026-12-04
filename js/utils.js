@@ -91,6 +91,16 @@ function showToast(msg, type='info') {
 // ============================================================
 let _timeOffset = 0; // diferença em ms entre servidor e Date.now()
 let _timeSynced = false;
+let _verifiedAutomationClock = null;
+function _anchorVerifiedAutomationClock(epochMs, monotonicMs = performance.now()) {
+    _verifiedAutomationClock = { epochMs, monotonicMs };
+}
+function getVerifiedAutomationNow() {
+    if (!_verifiedAutomationClock) return null;
+    const elapsed = performance.now() - _verifiedAutomationClock.monotonicMs;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= 15 * 60 * 1000) return null;
+    return new Date(_verifiedAutomationClock.epochMs + elapsed);
+}
 const _clockEl = () => document.getElementById('public-clock');
 const _syncIndicatorEl = () => document.getElementById('clock-sync-indicator');
 
@@ -151,9 +161,12 @@ async function syncInternetTime() {
     for (const source of TIME_SOURCES) {
         try {
             const t0 = Date.now();
+            const started = performance.now();
             const serverMs = await source.fetch();
             if (!Number.isFinite(serverMs)) throw new Error('horário inválido');
             const t1 = Date.now();
+            const finished = performance.now();
+            _anchorVerifiedAutomationClock(serverMs + (finished - started) / 2, finished);
             _timeOffset = serverMs - (t0 + t1) / 2;
             _timeSynced = true;
             if (_syncIndicatorEl()) {
@@ -166,6 +179,7 @@ async function syncInternetTime() {
         }
     }
     _timeSynced = false;
+    _verifiedAutomationClock = null;
     _timeOffset = 0;
     if (_syncIndicatorEl()) {
         _syncIndicatorEl().title = 'Sem sincronização — usando relógio local';

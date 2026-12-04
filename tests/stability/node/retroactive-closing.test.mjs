@@ -7,13 +7,15 @@ async function verify(crud, persistence, utils) {
   const cases = new Function('input', pt + crud.split('let currentBookingMode')[0] + `
     const state = { bookings: input.court.slice(), waitlist: input.wait.slice(), history: [], withdrawals: [] };
     const currentUser = input.user, hasLoadedOnce = input.loaded, _timeSynced = input.synced;
-    const getAccurateNow = () => new Date('2026-12-04T03:02:00Z'), getTodayDate = () => '04/12/2026';
+    const getAccurateNow = () => new Date(input.clock || '2026-12-04T03:02:00Z'), getTodayDate = () => '04/12/2026';
+    const getVerifiedAutomationNow = () => input.synced ? getAccurateNow() : null;
     const parseDate = () => null, getPeriodoStr = () => '', saveLocal = () => {}, render = () => {}, showToast = () => {};
     const storage = { get: () => '01/12/2026', set(){ } };
     let lastClosingDate = '04/12/2026';
     const writes = [];
     _persistClosing = items => writes.push(...items);
     if (input.force) closeAllActivities({force:true,dateStr:input.force,snapshot:state});
+    else if (input.live) { lastClosingDate = ''; closeAllActivities(); }
     else closeStaleActivities();
     return {writes,state,lastClosingDate};
   `);
@@ -32,6 +34,10 @@ async function verify(crud, persistence, utils) {
   for(const extra of [{loaded:false},{synced:false},{user:'publico'},{force:'04/12/2026'},{force:'01/12/2026'}])
     assert(run(extra).writes.length===0,'nenhuma escrita fora de condição: '+JSON.stringify(extra));
   assert(run({force:'03/12/2026'}).writes.map(x=>x.id).join()==='old','forçado limita pelo dia real');
+  assert(run({live:true,clock:'2026-12-05T00:59:59Z'}).writes.length===0,'21h59 no clube ainda não fecha');
+  const daily=run({live:true,clock:'2026-12-05T01:00:00Z',court:[court[1]],wait:[]});
+  assert(daily.writes.length===1 && daily.writes[0].row.history_date==='2026-12-04','22h fecha no dia de São Paulo');
+  assert(run({live:true,synced:false,clock:'2026-12-05T01:03:00Z'}).writes.length===0,'hora sem sincronização não autoriza fechamento');
   const close = persistence.slice(persistence.indexOf('async function dbCloseSessionsConditional('),persistence.indexOf('// Ação destrutiva e explícita'));
   const execute = new Function('shared','items',close + `
     let _sessionGen = 1;
@@ -67,6 +73,12 @@ async function verify(crud, persistence, utils) {
   let rejected=false;
   try { await utc({timeZone:'America/Sao_Paulo',dateTime:'2026-12-04T09:10:30'}); } catch { rejected=true; }
   assert(rejected,'rejeita fuso inesperado');
+  const anchored = new Function('performance', chunk + `
+    _anchorVerifiedAutomationClock(Date.parse('2026-12-04T12:10:30Z'), 10);
+    return getVerifiedAutomationNow();
+  `);
+  assert(anchored({now:()=>1010}).toISOString()==='2026-12-04T12:10:31.000Z','relógio operacional usa tempo monotônico');
+  assert(anchored({now:()=>900010})===null,'sincronização vencida não permite fechamento');
   return total;
 }
 

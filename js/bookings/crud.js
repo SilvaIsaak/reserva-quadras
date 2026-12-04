@@ -26,13 +26,14 @@ function closeAllActivities(options) {
     if (currentUser !== 'esportes') return;
     const opts = options || {};
     if (!hasLoadedOnce) return;
-    const now = getAccurateNow();
-    const currentDate = opts.force ? opts.dateStr : (opts.dateStr || now.toLocaleDateString('pt-BR'));
-    // A recuperação de atrasados exige relógio sincronizado, dia anterior em SP
-    // e metadados do servidor em cada linha. Nunca confie na data do cache.
-    const businessToday = opts.force && _timeSynced ? _rqSaoPauloDay(now) : null;
-    const closingDay = opts.force && currentDate ? ptBrDateToISO(currentDate) : null;
-    if (opts.force && (!opts.snapshot || !businessToday || !closingDay || closingDay >= businessToday)) return;
+    const now = getVerifiedAutomationNow();
+    if (!now) return;
+    const businessToday = _rqSaoPauloDay(now);
+    if (!businessToday) return;
+    const currentDate = opts.dateStr || isoDateToPtBr(businessToday);
+    const closingDay = ptBrDateToISO(currentDate);
+    // Revalida a data inclusive no follow-up, que pode cair após a meia-noite.
+    if (opts.force ? (!opts.snapshot || !closingDay || closingDay >= businessToday) : closingDay !== businessToday) return;
     const weekdayName = (() => {
         const d = parseDate(currentDate);
         return d ? d.toLocaleDateString('pt-BR', { weekday: 'long' })
@@ -45,7 +46,7 @@ function closeAllActivities(options) {
         return;
     }
     
-    const currentHour = now.getHours();
+    const currentHour = Number(_rqSaoPauloHour.format(now));
     
     // Verificar se é 22:00 ou depois (o fechamento retroativo ignora o horário)
     if (!opts.force && currentHour < 22) {
@@ -224,6 +225,9 @@ function _buildArchive(booking, reason, endTimeStr) {
     } };
 }
 
+const _rqSaoPauloHour = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23'
+});
 const _rqSaoPauloCalendar = new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric'
 });
@@ -245,8 +249,10 @@ function _rqRetroactiveDay(row) {
 // Recuperação de sessões remanescentes: o dia é individual, nunca inferido de
 // last_active_date ou de um retrato capturado antes da carga do Supabase.
 function closeStaleActivities() {
-    if (currentUser !== 'esportes' || !hasLoadedOnce || !_timeSynced) return;
-    const today = _rqSaoPauloDay(getAccurateNow());
+    if (currentUser !== 'esportes' || !hasLoadedOnce) return;
+    const now = getVerifiedAutomationNow();
+    if (!now) return;
+    const today = _rqSaoPauloDay(now);
     if (!today) return;
     const snapshots = new Map();
     for (const [key, rows] of [['bookings', state.bookings], ['waitlist', state.waitlist]]) {
