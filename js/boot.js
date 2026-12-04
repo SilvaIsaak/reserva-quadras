@@ -29,9 +29,26 @@ closeStaleActivities();
 applyFixedSchedules();
 restoreSession();
 
-// Fallback do indicador para quando o Supabase não está configurado
-window.addEventListener('online', () => setConnectionState(true));
+// O Realtime pode perder eventos enquanto o navegador está suspenso ou a
+// rede volta. Ao retomar, sincroniza antes de marcar a nuvem como conectada.
+// O polling de segurança pede só as sessões e usa o agendador existente:
+// não troca snapshots durante gravação local nem mistura gerações de login.
+function refreshStaffAfterPause(fullOnReturn = false) {
+    if (!currentUser || currentUser === 'publico' || !navigator.onLine || document.hidden) return;
+    const parts = !hasLoadedOnce ? 'full' : fullOnReturn ? ['courts','settings'] : 'sessions';
+    return requestSync(parts, { delay: 0 });
+}
+
+window.addEventListener('online', () => {
+    if (currentUser === 'publico') loadPublicState();
+    else if (currentUser) refreshStaffAfterPause(true);
+    else setConnectionState(true);
+});
 window.addEventListener('offline', () => setConnectionState(false));
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshStaffAfterPause(true);
+});
+setInterval(refreshStaffAfterPause, 45000);
 setConnectionState(navigator.onLine);
 
 window.addEventListener('keydown', (e) => {
