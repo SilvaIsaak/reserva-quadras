@@ -3157,7 +3157,23 @@ nav.sticky {
 }
 .cc-field .input-glass { padding: 0.7rem 1rem; font-size: 0.98rem; }
 .input-glass::placeholder { color: rgba(25, 59, 50, 0.5); }
-.input-glass:focus { border-color: var(--cc-terracota); box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.28); outline: none; }
+.input-glass:focus {
+    background: #F2E8CF;
+    color: #193B32;
+    border-color: var(--cc-terracota);
+    box-shadow: 0 0 0 3px rgba(200, 90, 50, 0.32);
+    outline: none;
+}
+input.input-glass, textarea.input-glass, select.input-glass {
+    color-scheme: light;
+    caret-color: #193B32;
+}
+.input-glass::placeholder { color: #52675C; opacity: 1; }
+select.input-glass option {
+    background: #F2E8CF;
+    color: #193B32;
+}
+[data-theme="light"] .input-glass:focus { background: #FFFDF7; }
 [data-theme="light"] .input-glass { background: #FFFDF7; border-color: rgba(25, 59, 50, 0.22); }
 
 .cc-setting-row { background: rgba(242, 232, 207, 0.04); border-color: var(--g-border); }
@@ -3256,4 +3272,35 @@ body:has(#public-view:not(.hidden)) .mesh-bg {
 .cc-tabs .settings-tab-btn span.tab-label { display: inline !important; }
 @media (max-width: 640px) {
     .cc-tabs .settings-tab-btn { font-size: 0.9rem !important; padding: 0.7rem 0.75rem !important; gap: 0.5rem !important; }
+}
+
+/* Destaque exclusivo para quadras em aula (Admin e Público).
+   Contorno uniforme, sem sobreposições nos cantos arredondados. */
+.court-card.is-lesson,
+.pub-court-card.is-lesson {
+    --lesson-accent: #E9C17A;
+    --lesson-divider: rgba(233, 193, 122, 0.30);
+    border: 2px solid var(--lesson-accent);
+    box-shadow: var(--g-hi), 0 0 18px -8px rgba(233, 193, 122, 0.48), var(--g-shadow);
+}
+.court-card.is-lesson .court-card-head,
+.pub-court-card.is-lesson .pub-court-card__head {
+    border-bottom-color: var(--lesson-divider);
+}
+.court-card.is-lesson .court-card-chip,
+.pub-court-card.is-lesson .pub-court-card__status {
+    background: #F2E8CF;
+    color: #193B32;
+    border: 1px solid var(--lesson-accent);
+    box-shadow: none;
+    font-weight: 800;
+}
+.court-card.is-lesson .court-card-chip-row > i {
+    color: var(--lesson-accent);
+}
+[data-theme="light"] .court-card.is-lesson,
+[data-theme="light"] .pub-court-card.is-lesson {
+    --lesson-accent: #A56F21;
+    --lesson-divider: rgba(165, 111, 33, 0.25);
+    box-shadow: var(--g-hi), 0 8px 20px -13px rgba(165, 111, 33, 0.45), var(--g-shadow);
 }
