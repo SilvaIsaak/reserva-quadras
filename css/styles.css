@@ -3257,3 +3257,107 @@ body:has(#public-view:not(.hidden)) .mesh-bg {
 @media (max-width: 640px) {
     .cc-tabs .settings-tab-btn { font-size: 0.9rem !important; padding: 0.7rem 0.75rem !important; gap: 0.5rem !important; }
 }
+
+/* ===================================================================
+   DESTAQUE DAS QUADRAS — VISIBILIDADE OPERACIONAL
+   Realça os cartões de quadra no Admin e no Público, sem alterar
+   reservas, gestos de arrastar, cálculos ou sincronização.
+   =================================================================== */
+.court-card,
+.pub-court-card {
+    --court-accent: #A8B5AD;
+    position: relative;
+    isolation: isolate;
+    border-width: 2px;
+    border-color: var(--tint-border);
+    box-shadow: var(--g-hi), var(--tint-glow), 0 18px 34px -18px rgba(0, 0, 0, 0.66);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.court-card.is-free, .pub-court-card.is-free { --court-accent: #6FD4A2; }
+.court-card.is-busy, .pub-court-card.is-busy,
+.court-card.is-tournament, .pub-court-card.is-tournament { --court-accent: #EA956B; }
+.court-card.is-lesson, .pub-court-card.is-lesson { --court-accent: #E9C17A; }
+.court-card.is-blocked, .pub-court-card.is-blocked { --court-accent: #A8B5AD; }
+.court-card.is-rain, .pub-court-card.is-rain { --court-accent: #94C5ED; }
+
+/* A regra anterior retirava a faixa superior colorida dos cartões. */
+.court-card.court-card,
+.pub-court-card.pub-court-card {
+    border-top: 5px solid var(--court-accent);
+}
+.court-card::before,
+.pub-court-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 5px;
+    background: var(--court-accent);
+    border-radius: 1.2rem 0 0 1.2rem;
+    pointer-events: none;
+}
+.court-card .court-card-head,
+.pub-court-card .pub-court-card__head {
+    border-bottom-color: var(--tint-border);
+}
+.court-card-title-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    min-width: 0;
+}
+.court-card .court-card-name { overflow-wrap: anywhere; }
+.court-card-highlight-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--pill-border);
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.court-card-highlight-label::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: currentColor;
+}
+[data-theme="light"] .court-card.is-free,
+[data-theme="light"] .pub-court-card.is-free { --court-accent: #2F6B57; }
+[data-theme="light"] .court-card.is-busy,
+[data-theme="light"] .pub-court-card.is-busy,
+[data-theme="light"] .court-card.is-tournament,
+[data-theme="light"] .pub-court-card.is-tournament { --court-accent: #B14A28; }
+[data-theme="light"] .court-card.is-lesson,
+[data-theme="light"] .pub-court-card.is-lesson { --court-accent: #A56F21; }
+[data-theme="light"] .court-card.is-blocked,
+[data-theme="light"] .pub-court-card.is-blocked { --court-accent: #5F6F66; }
+[data-theme="light"] .court-card.is-rain,
+[data-theme="light"] .pub-court-card.is-rain { --court-accent: #386F94; }
+
+@media (hover: hover) {
+    .court-card:hover,
+    .pub-court-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--g-hi), var(--tint-glow), 0 22px 42px -19px rgba(0, 0, 0, 0.68);
+    }
+}
+@media (max-width: 640px) {
+    .court-card .court-card-name { font-size: 1.25rem; }
+    .court-card-highlight-label { font-size: 0.67rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .court-card, .pub-court-card { transition: none; }
+    .court-card:hover, .pub-court-card:hover { transform: none; }
+}
