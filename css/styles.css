@@ -3157,7 +3157,23 @@ nav.sticky {
 }
 .cc-field .input-glass { padding: 0.7rem 1rem; font-size: 0.98rem; }
 .input-glass::placeholder { color: rgba(25, 59, 50, 0.5); }
-.input-glass:focus { border-color: var(--cc-terracota); box-shadow: 0 0 0 4px rgba(200, 90, 50, 0.28); outline: none; }
+.input-glass:focus {
+    background: #F2E8CF;
+    color: #193B32;
+    border-color: var(--cc-terracota);
+    box-shadow: 0 0 0 3px rgba(200, 90, 50, 0.32);
+    outline: none;
+}
+input.input-glass, textarea.input-glass, select.input-glass {
+    color-scheme: light;
+    caret-color: #193B32;
+}
+.input-glass::placeholder { color: #52675C; opacity: 1; }
+select.input-glass option {
+    background: #F2E8CF;
+    color: #193B32;
+}
+[data-theme="light"] .input-glass:focus { background: #FFFDF7; }
 [data-theme="light"] .input-glass { background: #FFFDF7; border-color: rgba(25, 59, 50, 0.22); }
 
 .cc-setting-row { background: rgba(242, 232, 207, 0.04); border-color: var(--g-border); }
