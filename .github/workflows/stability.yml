@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - run: node tests/stability/node/retroactive-closing.test.mjs
       - run: node tests/stability/node/persistence-01a2-fixes.test.mjs
+      # Mesma preparação já usada no job da suíte completa no Chrome.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: node tests/stability/node/runner-exit.test.mjs --evidence /tmp/stb-runner-exit
         env:
           CHROME_PATH: /usr/bin/google-chrome
