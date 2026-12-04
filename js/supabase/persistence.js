@@ -243,6 +243,7 @@ function _sessionRowToLocal(s, rowPlayersSorted) {
     // aplicada (ver _resolveUnknownUpdate). Se o banco não devolver a coluna,
     // o campo fica ausente e as gravações seguem só com precondição de status.
     if (s.updated_at !== undefined && s.updated_at !== null) local.updatedAt = s.updated_at;
+    if (s.created_at !== undefined && s.created_at !== null) local.createdAt = s.created_at;
     if (s.status === 'history') {
         local.date = isoDateToPtBr(s.history_date);
         local.weekday = s.weekday;
@@ -1225,8 +1226,12 @@ async function dbCloseSessionsConditional(items) {
         const results = await Promise.all(items.map(it => _serializeRow(it.id, async () => {
             if (!isSessionCurrent(gen)) return _staleWrite('close', it.id, gen); // STB-119/122
             try {
-                return _classifyRowsResponse(await _withTimeout(
-                    supabaseClient.from('sessions').update(it.row).eq('id', it.id).eq('status', it.expectStatus).select('*')));
+                let q = supabaseClient.from('sessions').update(it.row).eq('id', it.id).eq('status', it.expectStatus);
+                // O fechamento retroativo só pode afetar a mesma versão lida.
+                if (it.expectCreatedAt && it.expectUpdatedAt) {
+                    q = q.eq('created_at', it.expectCreatedAt).eq('updated_at', it.expectUpdatedAt);
+                }
+                return _classifyRowsResponse(await _withTimeout(q.select('*')));
             } catch (err) { return _writeResult(err); }
         }).then(r => ({ it, r }))));
         results.forEach(({ it, r }) => {

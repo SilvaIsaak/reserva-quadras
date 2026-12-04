@@ -109,9 +109,20 @@ async function launchChrome() {
         '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
         '--window-size=1400,1000', 'about:blank'
     ];
-    const proc = spawn(exe, flags, { stdio: 'ignore' });
+    let stderr = '', startError = null;
+    const proc = spawn(exe, flags, { stdio: ['ignore', 'ignore', 'pipe'] });
+    proc.once('error', error => { startError = error; });
+    proc.stderr.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-3000); });
     const portFile = path.join(profile, 'DevToolsActivePort');
-    for (let i = 0; i < 200 && !fs.existsSync(portFile); i++) await new Promise(r => setTimeout(r, 50));
+    for (let i = 0; i < 400 && !fs.existsSync(portFile); i++) {
+        if (startError || proc.exitCode !== null || proc.signalCode !== null) break;
+        await new Promise(r => setTimeout(r, 50));
+    }
+    if (!fs.existsSync(portFile)) {
+        if (proc.exitCode === null && proc.signalCode === null) proc.kill();
+        try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+        throw new Error('Chrome não abriu DevTools (código ' + proc.exitCode + ', sinal ' + proc.signalCode + '): ' + (startError?.message || stderr.trim() || 'sem diagnóstico'));
+    }
     const [port, wsPath] = fs.readFileSync(portFile, 'utf8').trim().split('\n');
     const version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
     return { proc, profile, port, ws: `ws://127.0.0.1:${port}${wsPath}`, version, exe, flags };

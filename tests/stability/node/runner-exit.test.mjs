@@ -107,6 +107,10 @@ try {
             cases: r.json && r.json.results ? r.json.results.map(x => `${x.id}:${x.status}`) : [], wallMs: Date.now() - t0, logTail: r.log.split('\n').slice(-6).join('\n') };
         results.push(rec);
         console.log(`${status}  ${s.id}  ${s.name}  (saída ${r.code}; ${rec.codeCheck}; ${rec.detailCheck})`);
+        if (status === 'FALHOU') {
+            const diagnosis = r.log || r.stderr || r.stdout || 'sem log do subprocesso';
+            console.log('[runner-exit] diagnóstico ' + s.id + '\n' + diagnosis.slice(-3800));
+        }
         if (EVIDENCE) {
             const d = path.join(EVIDENCE, s.id); fs.mkdirSync(d, { recursive: true });
             for (const f of ['runner.log', 'results.json', 'net-selftest.json']) { const p = path.join(r.out, f); if (fs.existsSync(p)) fs.copyFileSync(p, path.join(d, f)); }

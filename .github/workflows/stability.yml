@@ -21,8 +21,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tests/stability/node/retroactive-closing.test.mjs
       - run: node tests/stability/node/persistence-01a2-fixes.test.mjs
-      - run: node tests/stability/node/runner-exit.test.mjs
+      # Mesma preparação já usada no job da suíte completa no Chrome.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: node tests/stability/node/runner-exit.test.mjs --evidence /tmp/stb-runner-exit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-exit-evidence
+          path: /tmp/stb-runner-exit
+          if-no-files-found: warn
 
   db-postgres:
     name: RPCs 01b em PostgreSQL ${{ matrix.pg }}
