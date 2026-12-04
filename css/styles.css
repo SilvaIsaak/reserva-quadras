@@ -3258,40 +3258,33 @@ body:has(#public-view:not(.hidden)) .mesh-bg {
     .cc-tabs .settings-tab-btn { font-size: 0.9rem !important; padding: 0.7rem 0.75rem !important; gap: 0.5rem !important; }
 }
 
-/* Destaque exclusivo para quadras em aula (Admin e Público). */
+/* Destaque exclusivo para quadras em aula (Admin e Público).
+   Contorno uniforme, sem sobreposições nos cantos arredondados. */
 .court-card.is-lesson,
 .pub-court-card.is-lesson {
     --lesson-accent: #E9C17A;
-    position: relative;
+    --lesson-divider: rgba(233, 193, 122, 0.30);
     border: 2px solid var(--lesson-accent);
-    border-top: 5px solid var(--lesson-accent);
-    box-shadow: var(--g-hi), 0 0 24px -5px rgba(233, 193, 122, 0.55), var(--g-shadow);
-}
-.court-card.is-lesson::before,
-.pub-court-card.is-lesson::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 4px;
-    background: var(--lesson-accent);
-    border-radius: 1.2rem 0 0 1.2rem;
-    pointer-events: none;
+    box-shadow: var(--g-hi), 0 0 18px -8px rgba(233, 193, 122, 0.48), var(--g-shadow);
 }
 .court-card.is-lesson .court-card-head,
 .pub-court-card.is-lesson .pub-court-card__head {
-    border-bottom-color: var(--lesson-accent);
+    border-bottom-color: var(--lesson-divider);
 }
 .court-card.is-lesson .court-card-chip,
 .pub-court-card.is-lesson .pub-court-card__status {
     background: #F2E8CF;
     color: #193B32;
-    border: 1px solid #E9C17A;
+    border: 1px solid var(--lesson-accent);
+    box-shadow: none;
     font-weight: 800;
+}
+.court-card.is-lesson .court-card-chip-row > i {
+    color: var(--lesson-accent);
 }
 [data-theme="light"] .court-card.is-lesson,
 [data-theme="light"] .pub-court-card.is-lesson {
     --lesson-accent: #A56F21;
-    box-shadow: var(--g-hi), 0 0 20px -6px rgba(165, 111, 33, 0.45), var(--g-shadow);
+    --lesson-divider: rgba(165, 111, 33, 0.25);
+    box-shadow: var(--g-hi), 0 8px 20px -13px rgba(165, 111, 33, 0.45), var(--g-shadow);
 }
