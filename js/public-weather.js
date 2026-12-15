@@ -2,6 +2,8 @@
     const panel = document.getElementById('public-weather');
     const status = document.getElementById('public-weather-status');
     const list = document.getElementById('public-weather-days');
+    const feature = document.getElementById('public-weather-feature');
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
     const retry = document.getElementById('public-weather-retry');
     const formatDay = new Intl.DateTimeFormat('pt-BR', {
         weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC'
@@ -13,6 +15,76 @@
         ['ch', 'Chuvoso'], ['t', 'Tempestade'], ['e', 'Encoberto'], ['in', 'Instável'],
         ['cm', 'Chuva pela manhã'], ['ct', 'Chuva à tarde'], ['cn', 'Chuva à noite']
     ]);
+    const rainCodes = new Set(['np', 'c', 'ci', 'pc', 'ch', 'cm', 'ct', 'cn']);
+
+    function element(tag, className, label = '') {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = label;
+        return node;
+    }
+
+    function conditionLabel(code) {
+        return conditions.get(code) ?? 'Condição indisponível';
+    }
+
+    function conditionIcon(code) {
+        let icon = 'question-circle';
+        if (code === 't') icon = 'bolt';
+        else if (rainCodes.has(code)) icon = 'cloud-showers-heavy';
+        else if (code === 'cl' || code === 'ps') icon = 'sun';
+        else if (code === 'pn') icon = 'cloud-sun';
+        else if (conditions.has(code)) icon = 'cloud';
+
+        const node = element('i', `fas fa-${icon} weather-icon`);
+        node.setAttribute('aria-hidden', 'true');
+        return node;
+    }
+
+    function dayLabel(date) {
+        return formatDay.format(new Date(date + 'T12:00:00Z'));
+    }
+
+    function renderForecast(days) {
+        const [first, ...rest] = days;
+        const floor = Math.min(...days.map(day => day.low));
+        const ceiling = Math.max(...days.map(day => day.high));
+        const span = Math.max(1, ceiling - floor);
+        const top = element('div', 'weather-feature');
+        const main = element('div', 'weather-feature__main');
+        const date = first.date === today.format(new Date()) ? 'Hoje' : dayLabel(first.date);
+        main.append(
+            element('span', 'weather-feature__date', date),
+            element('strong', 'weather-feature__temperature', `${first.high}°`),
+            element('span', 'weather-feature__range', `Máx. ${first.high}°C · Mín. ${first.low}°C`)
+        );
+        const condition = element('div', 'weather-feature__condition');
+        condition.append(conditionIcon(first.condition), element('span', '', conditionLabel(first.condition)));
+        top.append(main, condition);
+        feature.replaceChildren(top);
+
+        const rows = rest.map(day => {
+            const row = element('li', 'weather-day');
+            const dateCell = element('span', 'weather-day__date', dayLabel(day.date));
+            dateCell.append(element('span', 'weather-sr-only', ` ${conditionLabel(day.condition)}`));
+            const track = element('span', 'weather-track');
+            track.setAttribute('aria-hidden', 'true');
+            const fill = element('span', 'weather-track__fill');
+            fill.style.insetInlineStart = `${(day.low - floor) / span * 100}%`;
+            fill.style.width = `${(day.high - day.low) / span * 100}%`;
+            track.append(fill);
+            const low = element('span', 'weather-day__low', `${day.low}°`);
+            low.prepend(element('span', 'weather-sr-only', 'Mínima '));
+            const high = element('span', 'weather-day__high', `${day.high}°`);
+            high.prepend(element('span', 'weather-sr-only', 'Máxima '));
+            const icon = conditionIcon(day.condition);
+            icon.title = conditionLabel(day.condition);
+            row.append(dateCell, icon, low, track, high);
+            return row;
+        });
+        list.replaceChildren(...rows);
+    }
+
     let loading = false;
     let loadedAt = 0;
 
@@ -20,6 +92,7 @@
         if (loading || Date.now() - loadedAt < 15 * 60 * 1000) return;
         loading = true;
         retry.hidden = true;
+        feature.replaceChildren();
         list.replaceChildren();
         status.textContent = 'Carregando previsão…';
         try {
@@ -27,17 +100,7 @@
             if (!response.ok) throw new Error('Previsão indisponível');
             const { days } = await response.json();
             if (!Array.isArray(days) || !days.length) throw new Error('Previsão vazia');
-            const rows = days.map(({ date, condition, low, high }) => {
-                const row = document.createElement('li');
-                row.className = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2';
-                const label = document.createElement('span');
-                label.textContent = `${formatDay.format(new Date(date + 'T00:00:00Z'))} · ${conditions.get(condition) ?? 'Condição indisponível'}`;
-                const temperatures = document.createElement('strong');
-                temperatures.textContent = `Mín. ${low}°C · Máx. ${high}°C`;
-                row.append(label, temperatures);
-                return row;
-            });
-            list.replaceChildren(...rows);
+            renderForecast(days);
             status.textContent = days.length < 7 ? `O CPTEC retornou ${days.length} dia(s) de previsão.` : '';
             loadedAt = Date.now();
         } catch {
