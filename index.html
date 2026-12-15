@@ -15,6 +15,7 @@
     <!-- Supabase SDK (Cloud Sync) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/public-weather.css">
 </head>
 <body class="min-h-screen">
     <canvas id="tennis-canvas"></canvas>
@@ -714,13 +715,17 @@
                 </div>
             </section>
 
-            <details id="public-weather" class="pub-court-card px-4 py-2">
-                <summary class="cursor-pointer py-3 font-semibold">Previsão da semana · São Paulo, SP</summary>
-                <div class="pb-3">
+            <details id="public-weather" class="weather-card">
+                <summary class="weather-toggle">
+                    <span><strong>Previsão da semana</strong><small>São Paulo, SP</small></span>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="weather-body">
                     <p id="public-weather-status" role="status"></p>
-                    <ul id="public-weather-days" class="mb-2"></ul>
-                    <button id="public-weather-retry" type="button" class="min-h-11 underline" hidden>Tentar novamente</button>
-                    <a class="inline-flex min-h-11 items-center underline" href="https://www.cptec.inpe.br/">Fonte: CPTEC/INPE</a>
+                    <div id="public-weather-feature"></div>
+                    <ul id="public-weather-days" class="weather-days"></ul>
+                    <button id="public-weather-retry" type="button" class="weather-retry" hidden>Tentar novamente</button>
+                    <a class="weather-source" href="https://www.cptec.inpe.br/">Fonte: CPTEC/INPE</a>
                 </div>
             </details>
 
