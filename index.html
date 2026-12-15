@@ -714,6 +714,16 @@
                 </div>
             </section>
 
+            <details id="public-weather" class="pub-court-card px-4 py-2">
+                <summary class="cursor-pointer py-3 font-semibold">Previsão da semana · São Paulo, SP</summary>
+                <div class="pb-3">
+                    <p id="public-weather-status" role="status"></p>
+                    <ul id="public-weather-days" class="mb-2"></ul>
+                    <button id="public-weather-retry" type="button" class="min-h-11 underline" hidden>Tentar novamente</button>
+                    <a class="inline-flex min-h-11 items-center underline" href="https://www.cptec.inpe.br/">Fonte: CPTEC/INPE</a>
+                </div>
+            </details>
+
             <!-- ======== TAB: STATUS AO VIVO ======== -->
             <div id="pub-panel-status" class="space-y-8">
                 <div id="public-grid" class="responsive-grid pub-grid">
@@ -1394,4 +1404,5 @@
     <script src="js/analytics/analytics.js"></script>
     <script src="js/three-bg.js"></script>
     <script src="js/boot.js"></script>
+    <script src="js/public-weather.js" defer></script>
 </body>
