@@ -2,6 +2,8 @@
     const panel = document.getElementById('public-weather');
     const status = document.getElementById('public-weather-status');
     const list = document.getElementById('public-weather-days');
+    const view = document.getElementById('public-view');
+    const glance = document.getElementById('public-weather-glance');
     const feature = document.getElementById('public-weather-feature');
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
     const retry = document.getElementById('public-weather-retry');
@@ -53,6 +55,10 @@
         const top = element('div', 'weather-feature');
         const main = element('div', 'weather-feature__main');
         const date = first.date === today.format(new Date()) ? 'Hoje' : dayLabel(first.date);
+        glance.replaceChildren(
+            conditionIcon(first.condition),
+            element('span', '', `${date} · Máx. ${first.high}°C · ${conditionLabel(first.condition)}`)
+        );
         main.append(
             element('span', 'weather-feature__date', date),
             element('strong', 'weather-feature__temperature', `${first.high}°`),
@@ -92,6 +98,7 @@
         if (loading || Date.now() - loadedAt < 15 * 60 * 1000) return;
         loading = true;
         retry.hidden = true;
+        glance.textContent = 'Carregando…';
         feature.replaceChildren();
         list.replaceChildren();
         status.textContent = 'Carregando previsão…';
@@ -105,6 +112,7 @@
             loadedAt = Date.now();
         } catch {
             status.textContent = 'Previsão indisponível no momento.';
+            glance.textContent = 'Previsão indisponível';
             retry.hidden = false;
         } finally {
             loading = false;
@@ -113,5 +121,9 @@
 
     panel.addEventListener('toggle', () => { if (panel.open) load(); });
     retry.addEventListener('click', load);
-    if (panel.open) load();
+    function loadWhenVisible() {
+        if (!view.classList.contains('hidden')) load();
+    }
+    new MutationObserver(loadWhenVisible).observe(view, { attributes: true, attributeFilter: ['class'] });
+    loadWhenVisible();
 })();
