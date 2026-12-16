@@ -4,7 +4,6 @@
     const list = document.getElementById('public-weather-days');
     const view = document.getElementById('public-view');
     const glance = document.getElementById('public-weather-glance');
-    const feature = document.getElementById('public-weather-feature');
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
     const retry = document.getElementById('public-weather-retry');
     const formatDay = new Intl.DateTimeFormat('pt-BR', {
@@ -18,6 +17,13 @@
         ['cm', 'Chuva pela manhã'], ['ct', 'Chuva à tarde'], ['cn', 'Chuva à noite']
     ]);
     const rainCodes = new Set(['np', 'c', 'ci', 'pc', 'ch', 'cm', 'ct', 'cn']);
+    const weatherAppearances = {
+        sun: 'sunny',
+        'cloud-sun': 'partly-cloudy',
+        cloud: 'cloudy',
+        'cloud-showers-heavy': 'rainy',
+        bolt: 'storm'
+    };
 
     function element(tag, className, label = '') {
         const node = document.createElement(tag);
@@ -30,14 +36,15 @@
         return conditions.get(code) ?? 'Condição indisponível';
     }
 
-    function conditionIcon(code) {
-        let icon = 'question-circle';
-        if (code === 't') icon = 'bolt';
-        else if (rainCodes.has(code)) icon = 'cloud-showers-heavy';
-        else if (code === 'cl' || code === 'ps') icon = 'sun';
-        else if (code === 'pn') icon = 'cloud-sun';
-        else if (conditions.has(code)) icon = 'cloud';
+    function conditionSymbol(code) {
+        if (code === 't') return 'bolt';
+        if (rainCodes.has(code)) return 'cloud-showers-heavy';
+        if (code === 'cl' || code === 'ps') return 'sun';
+        if (code === 'pn') return 'cloud-sun';
+        return conditions.has(code) ? 'cloud' : 'question-circle';
+    }
 
+    function conditionIcon(icon) {
         const node = element('i', `fas fa-${icon} weather-icon`);
         node.setAttribute('aria-hidden', 'true');
         return node;
@@ -49,43 +56,30 @@
 
     function renderForecast(days) {
         const [first, ...rest] = days;
-        const floor = Math.min(...days.map(day => day.low));
-        const ceiling = Math.max(...days.map(day => day.high));
-        const span = Math.max(1, ceiling - floor);
-        const top = element('div', 'weather-feature');
-        const main = element('div', 'weather-feature__main');
         const date = first.date === today.format(new Date()) ? 'Hoje' : dayLabel(first.date);
+        const symbol = conditionSymbol(first.condition);
+        const condition = element('span', 'weather-feature__condition');
+        condition.append(conditionIcon(symbol), element('span', '', conditionLabel(first.condition)));
+        const temperature = element('strong', 'weather-feature__temperature', `${first.high}°`);
+        temperature.setAttribute('aria-hidden', 'true');
+        panel.dataset.sky = weatherAppearances[symbol] ?? 'default';
         glance.replaceChildren(
-            conditionIcon(first.condition),
-            element('span', '', `${date} · Máx. ${first.high}°C · ${conditionLabel(first.condition)}`)
-        );
-        main.append(
             element('span', 'weather-feature__date', date),
-            element('strong', 'weather-feature__temperature', `${first.high}°`),
-            element('span', 'weather-feature__range', `Máx. ${first.high}°C · Mín. ${first.low}°C`)
+            temperature,
+            element('span', 'weather-feature__range', `Máx. ${first.high}°C · Mín. ${first.low}°C`),
+            condition
         );
-        const condition = element('div', 'weather-feature__condition');
-        condition.append(conditionIcon(first.condition), element('span', '', conditionLabel(first.condition)));
-        top.append(main, condition);
-        feature.replaceChildren(top);
-
         const rows = rest.map(day => {
             const row = element('li', 'weather-day');
             const dateCell = element('span', 'weather-day__date', dayLabel(day.date));
             dateCell.append(element('span', 'weather-sr-only', ` ${conditionLabel(day.condition)}`));
-            const track = element('span', 'weather-track');
-            track.setAttribute('aria-hidden', 'true');
-            const fill = element('span', 'weather-track__fill');
-            fill.style.insetInlineStart = `${(day.low - floor) / span * 100}%`;
-            fill.style.width = `${(day.high - day.low) / span * 100}%`;
-            track.append(fill);
             const low = element('span', 'weather-day__low', `${day.low}°`);
             low.prepend(element('span', 'weather-sr-only', 'Mínima '));
             const high = element('span', 'weather-day__high', `${day.high}°`);
             high.prepend(element('span', 'weather-sr-only', 'Máxima '));
-            const icon = conditionIcon(day.condition);
+            const icon = conditionIcon(conditionSymbol(day.condition));
             icon.title = conditionLabel(day.condition);
-            row.append(dateCell, icon, low, track, high);
+            row.append(dateCell, icon, low, high);
             return row;
         });
         list.replaceChildren(...rows);
@@ -98,8 +92,8 @@
         if (loading || Date.now() - loadedAt < 15 * 60 * 1000) return;
         loading = true;
         retry.hidden = true;
-        glance.textContent = 'Carregando…';
-        feature.replaceChildren();
+        delete panel.dataset.sky;
+        glance.textContent = 'Carregando previsão…';
         list.replaceChildren();
         status.textContent = 'Carregando previsão…';
         try {
