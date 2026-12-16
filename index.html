@@ -687,18 +687,12 @@
         <!-- Public View -->
         <div id="public-view" class="view hidden space-y-8 md:space-y-10">
 
-            <!-- Faixa de quadra de saibro: título à esquerda, data e relógio à direita -->
-            <section class="pub-hero cc-on-green" aria-labelledby="public-title">
+            <section class="pub-hero cc-on-green" aria-label="Relógio e previsão do tempo">
                 <div class="pub-hero__court" aria-hidden="true">
                     <span class="pub-hero__net"></span>
                     <span class="pub-hero__ball"></span>
                 </div>
                 <div class="pub-hero__inner">
-                    <div class="pub-hero__text">
-                        <span class="pub-live-badge"><span class="pulse-dot" aria-hidden="true"></span>Status ao vivo</span>
-                        <h2 id="public-title" class="cc-page-title">Status das Quadras</h2>
-                        <p class="cc-page-sub">Acompanhe em tempo real a ocupação e a fila de espera.</p>
-                    </div>
                     <div class="pub-hero__clock" aria-label="Relógio do clube">
                         <div class="pub-date-line">
                             <i class="far fa-calendar" aria-hidden="true"></i>
@@ -712,22 +706,21 @@
                             </span>
                         </div>
                     </div>
+                    <details id="public-weather" class="weather-card">
+                        <summary class="weather-toggle">
+                            <span class="weather-toggle__copy"><strong>Previsão da semana</strong><small>São Paulo, SP</small><span id="public-weather-glance"></span></span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </summary>
+                        <div class="weather-body">
+                            <p id="public-weather-status" role="status"></p>
+                            <div id="public-weather-feature"></div>
+                            <ul id="public-weather-days" class="weather-days"></ul>
+                            <button id="public-weather-retry" type="button" class="weather-retry" hidden>Tentar novamente</button>
+                            <a class="weather-source" href="https://www.cptec.inpe.br/">Fonte: CPTEC/INPE</a>
+                        </div>
+                    </details>
                 </div>
             </section>
-
-            <details id="public-weather" class="weather-card">
-                <summary class="weather-toggle">
-                    <span><strong>Previsão da semana</strong><small>São Paulo, SP</small></span>
-                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
-                </summary>
-                <div class="weather-body">
-                    <p id="public-weather-status" role="status"></p>
-                    <div id="public-weather-feature"></div>
-                    <ul id="public-weather-days" class="weather-days"></ul>
-                    <button id="public-weather-retry" type="button" class="weather-retry" hidden>Tentar novamente</button>
-                    <a class="weather-source" href="https://www.cptec.inpe.br/">Fonte: CPTEC/INPE</a>
-                </div>
-            </details>
 
             <!-- ======== TAB: STATUS AO VIVO ======== -->
             <div id="pub-panel-status" class="space-y-8">
