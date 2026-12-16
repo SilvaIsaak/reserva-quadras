@@ -69,3 +69,32 @@
     margin: -1px; padding: 0; clip-path: inset(50%); white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) { .weather-toggle i { transition: none; } }
+
+/* O banner ocupa toda a largura da aba Pública. */
+main:has(> #public-view:not(.hidden)) { max-width: none; }
+#public-view > :not(.pub-hero) { max-width: 1520px; margin-inline: auto; }
+#public-view .pub-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 25rem);
+    align-items: start;
+}
+#public-view .pub-hero__clock {
+    align-self: center;
+    text-align: left;
+    border: 0;
+    padding: 0;
+}
+#public-view .pub-hero .pub-date-line { justify-content: flex-start; flex-wrap: wrap; }
+#public-view .weather-card { width: 100%; }
+.weather-toggle__copy { min-width: 0; }
+#public-weather-glance:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .5rem;
+    align-items: center;
+    margin-top: .4rem;
+}
+.weather-card[open] #public-weather-glance { display: none; }
+@media (max-width: 560px) {
+    #public-view .pub-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.25rem; }
+}
