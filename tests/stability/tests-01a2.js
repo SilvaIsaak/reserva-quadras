@@ -593,6 +593,8 @@
         await ext.promote(promoted, 7);
         await ext.remove(removed);
         _timeOffset = at22; B.run('_timeOffset = ' + at22);
+        const sp22 = Date.parse('2026-11-23T01:01:00Z');
+        _anchorVerifiedAutomationClock(sp22); B.run('_anchorVerifiedAutomationClock(' + sp22 + ')');
         lastClosingDate = ''; B.run("lastClosingDate = ''");
         closeAllActivities(); B.win.closeAllActivities();
         await wait(2500); await settle(800); await wait(500); await settle(300);
