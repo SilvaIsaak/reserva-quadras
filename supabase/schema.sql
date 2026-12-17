@@ -147,7 +147,10 @@ create policy "sessions: esportes write" on sessions for all using (is_esportes(
 create table session_players (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references sessions(id) on delete cascade,
-  member_id uuid references members(id),
+  -- on delete set null: excluir um título não pode esbarrar no histórico
+  -- (o nome fica em name_snapshot). Bancos existentes: ver
+  -- supabase/migrations/2026-11-19-session-players-on-delete.sql
+  member_id uuid references members(id) on delete set null,
   name_snapshot text not null,
   title_snapshot text,
   position int not null default 0

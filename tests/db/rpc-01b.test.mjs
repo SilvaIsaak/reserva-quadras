@@ -533,6 +533,9 @@ async function main() {
         await admin.query(`set client_min_messages = error`);
         await admin.query(sql('tests/db/supabase-shim.sql'));
         await admin.query(sql('supabase/schema.sql'));
+        // Simula o banco de produção ANTES das migrações: a FK sem ON DELETE
+        // (o schema.sql pode já trazer o estado novo).
+        await admin.query(sql('supabase/migrations/rollback/2026-11-19-session-players-on-delete.down.sql'));
         for (const u of Object.values(USERS)) await admin.query(`insert into auth.users (id, email) values ($1, $2)`, [u, u + '@teste.invalid']);
         await admin.query(`insert into profiles (id, role) values ($1,'esportes'),($2,'esportes'),($3,'esportes'),($4,'diretora')`, [USERS.e1, USERS.e2, USERS.e3, USERS.dir]);
         // fixtures ANTES da migração (simula um banco de produção existente)

@@ -314,9 +314,9 @@ test('CF-01', 'Chave ligada e banco SEM as funções (produção antes do SQL): 
     eq(a.G('_rpc01b'), 'off', 'marcado como indisponível');
 });
 
-test('CF-02', 'Chave desligada (padrão desta entrega): nenhuma chamada às RPCs da 01b', async () => {
+test('CF-02', 'Chave desligada (reversão da ativação): nenhuma chamada às RPCs da 01b', async () => {
     const a = loadApp({ root: ROOT }); a.stubSync();
-    eq(a.G('RPC01B_ENABLED'), false, 'desligada por padrão');
+    a.run('RPC01B_ENABLED = false;');
     const id = U(6002);
     a.mock.db.sessions.push({ id, status: 'waitlist', court_id: null, activity: 'Simples', queue_position: 0, updated_at: '2026-12-01T12:00:00.000000+00:00' });
     a.run(`state.waitlist.push({ id: ${J(id)}, players: ['Ana'], titles: ['101'], queuePosition: 0, updatedAt: '2026-12-01T12:00:00.000000+00:00' });`);
