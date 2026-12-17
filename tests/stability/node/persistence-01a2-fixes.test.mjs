@@ -515,6 +515,7 @@ if (ONLY) {
         process.exit(4);
     }
 }
+if (!ONLY) await import('./staff-resync.test.mjs');
 const results = await runCases(cases, { only: ONLY });
 const summary = { expected: ONLY ? ONLY.length : known.length, total: results.length, passed: results.filter(r => r.status === 'PASSOU').length, failed: results.filter(r => r.status === 'FALHOU').length };
 summary.notRun = summary.expected - summary.total;

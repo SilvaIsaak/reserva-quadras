@@ -593,6 +593,8 @@
         await ext.promote(promoted, 7);
         await ext.remove(removed);
         _timeOffset = at22; B.run('_timeOffset = ' + at22);
+        const sp22 = Date.parse('2026-11-23T01:01:00Z');
+        _anchorVerifiedAutomationClock(sp22); B.run('_anchorVerifiedAutomationClock(' + sp22 + ')');
         lastClosingDate = ''; B.run("lastClosingDate = ''");
         closeAllActivities(); B.win.closeAllActivities();
         await wait(2500); await settle(800); await wait(500); await settle(300);
@@ -1256,4 +1258,80 @@
         assert(m.channels === 1 && m.liveSortables <= 9, 'canais/instâncias acumulados');
         assert(m.stateEqDb, 'estado divergente do banco ao final');
     }, { stb: 'Fase E', objetivo: 'Estabilidade de sessão prolongada (curta).', preparacao: '5.000 registros de histórico sintético.', cenario: '90 s de atividade mista.', esperado: 'sem erros; 1 canal; ≤ 9 instâncias; estado = banco.', limitacoes: 'NÃO valida 12 horas; não extrapolar.' });
+
+    // Incidente 04/12: estes clientes têm janelas JS próprias, mas são
+    // iframes do mesmo Chrome, com banco e storage simulados/compartilhados.
+    // Nenhuma recuperação, sessão ou chamada usa o Supabase do clube.
+    for (const total of [2, 5, 10]) {
+        test('INC04-' + total, 'Incidente 04/12: ' + total + ' clientes, reconexão, restauração por ID e fechamento', async (m) => {
+            seed({ waitlist: 3, bookings: 1 });
+            await login('admin');
+            Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+            const clients = [];
+            let display = null;
+            for (let i = 1; i < total; i++) {
+                const c = await spawnClient('inc' + total + '-' + i);
+                Object.defineProperty(c.win.document, 'hidden', { configurable: true, value: false });
+                if (i === 2) {
+                    display = c;
+                    c.win.loginAs('publico');
+                    assert(await until(() => c.G('_publicPoll.applied') > 0, 5000), 'painel público não carregou');
+                } else {
+                    await loginClient(c);
+                    clients.push(c);
+                }
+            }
+
+            const before = state.waitlist[0].id;
+            const archive = JSON.parse(JSON.stringify(dbRow(before)));
+            const people = JSON.parse(JSON.stringify(mock.db.session_players.filter(p => p.session_id === before)));
+            const oldCourt = state.bookings[0].id;
+            assert(archive && people.length, 'fixture de recuperação incompleta');
+            mock.realtimeDelay = 120000; // eventos não chegam durante a checagem
+            await ext.remove(before);
+            const fresh = ext.addWait(62);
+            const windows = [window, ...clients.map(c => c.win), ...(display ? [display.win] : [])];
+            assert(windows.length === total, 'nem todos os clientes foram iniciados');
+            const refresh = () => windows.forEach(w => w.dispatchEvent(new w.Event('online')));
+            const lists = () => [state, ...clients.map(c => c.state()), ...(display ? [display.state()] : [])]
+                .map(s => (s.waitlist || []).map(x => x.id));
+            refresh();
+            assert(await until(() => lists().every(list => !list.includes(before) && list.includes(fresh)), 9000), 'pelo menos um painel ficou desatualizado na volta da rede');
+
+            // Ensaio de restauração por ID no banco simulado; não é uma função
+            // de recuperação do produto. Um jogo novo não pode ser substituído.
+            await mock.externalWrite(db => {
+                if (db.sessions.some(s => s.id === before)) throw Error('recuperação seria duplicada');
+                db.sessions.push({ ...archive });
+                db.session_players.push(...people.map(p => ({ ...p })));
+                return ['sessions','session_players'];
+            });
+            refresh();
+            assert(await until(() => lists().every(list => list.includes(fresh) && list.filter(id => id === before).length === 1), 9000), 'restauração não apareceu de forma consistente');
+            assert(mock.db.session_players.filter(p => p.session_id === before).map(x => x.id).join() === people.map(x => x.id).join(), 'recuperação não preservou participantes por ID');
+            if (display) assert(display.state().waitlist.every(row => !row.titles && row.players.every(p => /jogador/.test(p))), 'painel público não está redigido');
+
+            const operators = [window, ...clients.map(c => c.win)];
+            const setTime = (iso) => operators.forEach(w => w.eval('_anchorVerifiedAutomationClock(' + Date.parse(iso) + ')'));
+            setTime('2026-11-23T00:59:00Z'); // 21:59 em São Paulo
+            operators.forEach(w => w.closeAllActivities());
+            assert(dbRow(before)?.status === 'waitlist' && dbRow(oldCourt)?.status === 'court', 'encerramento antecipado');
+            const logFrom = mock.log.length;
+            setTime('2026-11-23T01:00:01Z'); // 22:00 em São Paulo
+            operators.forEach(w => w.closeAllActivities());
+            if (display) display.win.closeAllActivities();
+            assert(await until(() => dbRow(before)?.status === 'withdrawn' && dbRow(fresh)?.status === 'withdrawn'
+                && dbRow(oldCourt)?.status === 'history', 9000), 'fechamento não convergiu no banco simulado');
+            m.clients = total; m.operators = operators.length; m.publicDisplay = Boolean(display);
+            m.overlapWrites = mock.log.slice(logFrom).filter(o => o.write && o.table === 'sessions').length;
+            m.recoveredCount = mock.db.sessions.filter(s => s.id === before).length;
+            m.recoveredPlayers = mock.db.session_players.filter(p => p.session_id === before).length;
+            assert(m.recoveredCount === 1 && m.recoveredPlayers === people.length, 'encerramento duplicou ou perdeu o registro recuperado');
+            assert(dbRow(oldCourt).history_date === '2026-11-22', 'encerramento arquivado no dia UTC errado');
+        }, { stb: 'INC-2026-12-04', objetivo: 'Validar as duas mudanças juntas.', preparacao: 'Chrome isolado, registros fictícios.',
+            cenario: 'Recepção/Esportes e, nos grupos de 5 e 10, painel público; perda de eventos, recuperação por ID e fechamento.',
+            esperado: 'Clientes voltam ao mesmo estado sem sobreposição ou duplicação.',
+            limitacoes: 'Iframes compartilham storage e Supabase simulado; não são computadores físicos nem validam recuperação em produção.' });
+    }
+
 })();
